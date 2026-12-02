@@ -48,7 +48,7 @@ export default function Marquee() {
           duration: 1.6,
           ease: "nv.inOut",
           stagger: 0.15,
-          scrollTrigger: { trigger: root.current, start: "top 90%", once: true },
+          scrollTrigger: { trigger: root.current, start: "top 90%", toggleActions: "play none none none" },
         });
         return () => {
           st.kill();

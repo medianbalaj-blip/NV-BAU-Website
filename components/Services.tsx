@@ -83,7 +83,7 @@ export default function Services() {
           scrollTrigger: { trigger: ".services__body", start: "top 85%", end: "top 25%", scrub: true },
         });
         gsap.utils.toArray<HTMLElement>(".service").forEach((row) => {
-          const st = { trigger: row, start: "top 88%", once: true };
+          const st = { trigger: row, start: "top 88%", toggleActions: "play none none none" };
           const tl = gsap.timeline({ scrollTrigger: st });
           tl.fromTo(row.querySelector(".service__rule"), { scaleX: 0 }, { scaleX: 1, duration: 1.4, ease: "nv.inOut" }, 0)
             .fromTo(row.querySelector(".service__title-inner"), { yPercent: 105, skewY: 4 }, { yPercent: 0, skewY: 0, duration: 1.3, ease: "nv.expo", clearProps: "transform" }, 0.15)

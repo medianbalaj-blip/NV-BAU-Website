@@ -45,7 +45,7 @@ export default function Intro() {
             yPercent: 120,
             autoAlpha: 0,
             duration: 1,
-            scrollTrigger: { trigger: q(".dimline")[0], start: "top 70%", once: true },
+            scrollTrigger: { trigger: q(".dimline")[0], start: "top 70%", toggleActions: "play none none none" },
           });
         }
         gsap.from(q(".principle__no"), {
@@ -55,14 +55,14 @@ export default function Intro() {
           duration: 1.1,
           stagger: 0.12,
           ease: "back.out(1.8)",
-          scrollTrigger: { trigger: q(".principles")[0], start: "top 85%", once: true },
+          scrollTrigger: { trigger: q(".principles")[0], start: "top 85%", toggleActions: "play none none none" },
         });
         gsap.from(q(".principle"), {
           "--rule": 0,
           duration: 1.4,
           stagger: 0.12,
           ease: "nv.inOut",
-          scrollTrigger: { trigger: q(".principles")[0], start: "top 85%", once: true },
+          scrollTrigger: { trigger: q(".principles")[0], start: "top 85%", toggleActions: "play none none none" },
         });
         // Desktop: the statement is held in place (pinned) while it is "written" word by word,
         // then released — a cinematic reading moment. Mobile: the same, without the pin.

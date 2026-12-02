@@ -91,7 +91,7 @@ export default function Motion() {
           { yPercent: speed * 4, rotation: rot, ease: "none", scrollTrigger: { trigger: host, start: "top bottom", end: "bottom top", scrub: 0.8 } }
         ),
         gsap.to(el, { x: i % 2 ? 12 : -12, duration: 3 + (i % 4), yoyo: true, repeat: -1, ease: "sine.inOut" }),
-        gsap.from(el, { scale: 0, autoAlpha: 0, duration: 1.2, ease: "back.out(2)", scrollTrigger: { trigger: host, start: "top 75%", once: true }, delay: i * 0.05 })
+        gsap.from(el, { scale: 0, autoAlpha: 0, duration: 1.2, ease: "back.out(2)", scrollTrigger: { trigger: host, start: "top 75%", toggleActions: "play none none none" }, delay: i * 0.05 })
       );
     });
     cleanups.push(() => floatTweens.forEach((t) => t.revert()));
@@ -100,7 +100,7 @@ export default function Motion() {
     const gridTweens = gsap.utils.toArray<HTMLElement>("[data-sgrid]").flatMap((g) => {
       const lines = g.querySelectorAll(".sgrid__line");
       return [
-        gsap.fromTo(lines, { scaleY: 0 }, { scaleY: 1, transformOrigin: "50% 0%", duration: 1.8, ease: "nv.inOut", stagger: { each: 0.08, from: "center" }, scrollTrigger: { trigger: g.parentElement, start: "top 85%", once: true } }),
+        gsap.fromTo(lines, { scaleY: 0 }, { scaleY: 1, transformOrigin: "50% 0%", duration: 1.8, ease: "nv.inOut", stagger: { each: 0.08, from: "center" }, scrollTrigger: { trigger: g.parentElement, start: "top 85%", toggleActions: "play none none none" } }),
         gsap.fromTo(g, { yPercent: -4 }, { yPercent: 4, ease: "none", scrollTrigger: { trigger: g.parentElement, start: "top bottom", end: "bottom top", scrub: true } }),
       ];
     });

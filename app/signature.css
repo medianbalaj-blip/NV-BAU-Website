@@ -1032,3 +1032,300 @@
     z-index: 0;
   }
 }
+
+/* ==========================================================================
+   Construction film (3D) — UI layer
+   ========================================================================== */
+.xtags {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+}
+.xtag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px 5px 6px;
+  background: var(--ink);
+  color: var(--warm);
+  font-size: 0.62rem;
+  white-space: nowrap;
+  translate: -50% -50%;
+  will-change: transform;
+}
+.xtag i {
+  font-style: normal;
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 18px;
+  background: var(--green);
+  color: var(--ink);
+}
+.tip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 5;
+  padding: 5px 9px;
+  background: var(--green-2);
+  color: var(--ink);
+  font-size: 0.62rem;
+  pointer-events: none;
+  opacity: 0;
+  scale: 0.8;
+  transition: opacity 0.25s, scale 0.35s var(--ease-out);
+  white-space: nowrap;
+}
+.tip.is-on {
+  opacity: 1;
+  scale: 1;
+}
+.aufbau__counter {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 3;
+  font-family: var(--f-display);
+  font-stretch: 70%;
+  font-weight: 780;
+  font-size: clamp(2.4rem, 4.6vw, 4.6rem);
+  line-height: 0.85;
+  color: rgba(13, 14, 12, 0.14);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  pointer-events: none;
+}
+.aufbau__replay {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 0 16px;
+  background: var(--ink);
+  color: var(--warm);
+  opacity: 0;
+  translate: 0 12px;
+  pointer-events: none;
+  transition: opacity 0.5s, translate 0.6s var(--ease-out), background 0.3s;
+}
+.aufbau__replay.is-on {
+  opacity: 1;
+  translate: 0 0;
+  pointer-events: auto;
+}
+.aufbau__replay:hover {
+  background: var(--green);
+  color: var(--ink);
+}
+.aufbau__replay-icon {
+  display: inline-block;
+  font-size: 1rem;
+  transition: transform 0.7s var(--ease-out);
+}
+.aufbau__replay:hover .aufbau__replay-icon {
+  transform: rotate(-360deg);
+}
+.callout {
+  transition: opacity 0.4s;
+}
+
+.callout.is-visible {
+  opacity: var(--fade, 1);
+}
+
+.callout.is-off {
+  visibility: hidden;
+}
+
+.tip__hint {
+  margin-left: 8px;
+  opacity: 0.55;
+}
+.aufbau__viewport {
+  cursor: crosshair;
+}
+
+/* ── Construction film: chapters, night stage ── */
+.aufbau__night {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 55%, rgba(23, 160, 91, 0.12), transparent 60%),
+    linear-gradient(180deg, #101210 0%, #0b0c0b 100%);
+}
+html:not(.motion) .aufbau__night {
+  opacity: 0;
+}
+.aufbau__canvas {
+  z-index: 1;
+}
+.chapters {
+  position: absolute;
+  left: 0;
+  top: 22px;
+  z-index: 4;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  pointer-events: none;
+  font-size: 0.56rem;
+}
+.chapters__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px 4px 4px;
+  color: #8a877f;
+  background: rgba(243, 240, 234, 0.5);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  transition: background 0.4s, color 0.4s;
+}
+.chapters__item i {
+  font-style: normal;
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 16px;
+  background: rgba(13, 14, 12, 0.08);
+  transition: background 0.4s, color 0.4s;
+}
+.chapters__item.is-past {
+  color: var(--ink);
+}
+.chapters__item.is-on {
+  background: var(--ink);
+  color: var(--warm);
+}
+.chapters__item.is-on i {
+  background: var(--green);
+  color: var(--ink);
+}
+@media (max-width: 899px) {
+  .chapters {
+    top: 18px;
+    font-size: 0.5rem;
+  }
+  .chapters__item:not(.is-on) {
+    display: none;
+  }
+}
+
+/* ── Aufbau finale: cinematic letterbox + title cards ───────────────────── */
+.aufbau__letterbox {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.aufbau__letterbox span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 7.5%;
+  background: #0b0d0c;
+  transform: scaleY(var(--lb, 0));
+  will-change: transform;
+}
+.aufbau__letterbox span:first-child {
+  top: 0;
+  transform-origin: 50% 0%;
+}
+.aufbau__letterbox span:last-child {
+  bottom: 0;
+  transform-origin: 50% 100%;
+}
+.beat {
+  position: absolute;
+  left: clamp(16px, 3.2vw, 40px);
+  bottom: calc(7.5% + clamp(70px, 9vh, 110px));
+  z-index: 4;
+  display: grid;
+  gap: 0.5rem;
+  max-width: min(80%, 26rem);
+  color: #f4efe6;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.9s cubic-bezier(0.2, 0.7, 0.1, 1), transform 0.9s cubic-bezier(0.2, 0.7, 0.1, 1);
+  text-shadow: 0 2px 24px rgba(10, 8, 6, 0.45);
+}
+.beat.is-on {
+  opacity: 1;
+  transform: none;
+}
+.beat__no {
+  color: #a8dcb8;
+  letter-spacing: 0.2em;
+}
+.beat__title {
+  font-family: var(--f-serif), Georgia, serif;
+  font-style: italic;
+  font-size: clamp(1.8rem, 3.4vw, 3.3rem);
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+.beat__sub {
+  letter-spacing: 0.16em;
+  opacity: 0.85;
+}
+.beat__note {
+  margin-top: 0.4rem;
+  font-size: 0.58rem;
+  letter-spacing: 0.14em;
+  opacity: 0.5;
+}
+.beat.is-swap .beat__title {
+  animation: beat-in 1.2s cubic-bezier(0.2, 0.7, 0.1, 1) both;
+}
+.beat.is-swap .beat__no,
+.beat.is-swap .beat__sub {
+  animation: beat-fade 1s 0.18s cubic-bezier(0.2, 0.7, 0.1, 1) both;
+}
+.beat.is-swap .beat__no {
+  animation-delay: 0.05s;
+}
+@keyframes beat-in {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(35%);
+    filter: blur(8px);
+    letter-spacing: 0.04em;
+  }
+  to {
+    clip-path: inset(0 0 -10% 0);
+    transform: none;
+    filter: blur(0);
+    letter-spacing: -0.01em;
+  }
+}
+@keyframes beat-fade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .beat,
+  .beat * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

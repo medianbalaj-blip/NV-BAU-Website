@@ -21,7 +21,7 @@ export default function Footer({ minimal = false }: { minimal?: boolean }) {
         const markST = reveal
           ? { trigger: "#kontakt", start: "bottom bottom", end: "bottom 15%", scrub: 0.6 }
           : { trigger: ".footer__mark", start: "top bottom", end: "bottom bottom", scrub: 0.6 };
-        const colST = reveal ? { trigger: "#kontakt", start: "bottom 85%", once: true } : { trigger: ".footer__grid", start: "top 90%", once: true };
+        const colST = reveal ? { trigger: "#kontakt", start: "bottom 85%", toggleActions: "play none none none" } : { trigger: ".footer__grid", start: "top 90%", toggleActions: "play none none none" };
         if (reveal) {
           gsap.fromTo(".footer > .shell", { yPercent: 18, scale: 0.94, transformOrigin: "50% 100%" }, { yPercent: 0, scale: 1, ease: "none", scrollTrigger: { trigger: "#kontakt", start: "bottom bottom", end: "bottom top", scrub: true } });
         }
@@ -44,7 +44,7 @@ export default function Footer({ minimal = false }: { minimal?: boolean }) {
           duration: 1.1,
           scrollTrigger: colST,
         });
-        gsap.from(".footer__base", { "--rule": 0, duration: 1.6, ease: "nv.inOut", scrollTrigger: reveal ? { trigger: "#kontakt", start: "bottom 40%", once: true } : { trigger: ".footer__base", start: "top 98%", once: true } });
+        gsap.from(".footer__base", { "--rule": 0, duration: 1.6, ease: "nv.inOut", scrollTrigger: reveal ? { trigger: "#kontakt", start: "bottom 40%", toggleActions: "play none none none" } : { trigger: ".footer__base", start: "top 98%", toggleActions: "play none none none" } });
       });
       // The wordmark letters lift towards the pointer — a last playful moment
       mm.add(`${MQ.motion} and ${MQ.fine}`, () => {

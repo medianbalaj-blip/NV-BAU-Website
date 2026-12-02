@@ -106,8 +106,8 @@ export default function Projects() {
       // Mobile / tablet: a vertical sequence with wipe reveals
       mm.add(`${MQ.motion} and (max-width: 899px)`, () => {
         gsap.utils.toArray<HTMLElement>(".slot__frame").forEach((f) => {
-          gsap.fromTo(f, { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.4, ease: "nv.inOut", scrollTrigger: { trigger: f, start: "top 85%", once: true } });
-          gsap.fromTo(f.querySelector("img"), { scale: 1.3 }, { scale: 1, duration: 2, scrollTrigger: { trigger: f, start: "top 85%", once: true } });
+          gsap.fromTo(f, { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.4, ease: "nv.inOut", scrollTrigger: { trigger: f, start: "top 85%", toggleActions: "play none none none" } });
+          gsap.fromTo(f.querySelector("img"), { scale: 1.3 }, { scale: 1, duration: 2, scrollTrigger: { trigger: f, start: "top 85%", toggleActions: "play none none none" } });
         });
         // Mobile: each card swings in on its vertical axis like a door, alternating sides
         gsap.utils.toArray<HTMLElement>(".slot").forEach((slot, i) => {

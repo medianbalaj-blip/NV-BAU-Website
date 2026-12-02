@@ -49,12 +49,12 @@ export default function Contact() {
           yPercent: 110,
           rotate: 3,
           duration: 1.4,
-          scrollTrigger: { trigger: ".contact__headline", start: "top 55%", once: true },
+          scrollTrigger: { trigger: ".contact__headline", start: "top 55%", toggleActions: "play none none none" },
         });
         const path = root.current?.querySelector<SVGPathElement>(".contact__underline path");
         if (path) {
           const len = path.getTotalLength();
-          gsap.fromTo(path, { strokeDasharray: len, strokeDashoffset: len }, { strokeDashoffset: 0, duration: 1.6, delay: 0.7, ease: "nv.inOut", scrollTrigger: { trigger: ".contact__headline", start: "top 55%", once: true } });
+          gsap.fromTo(path, { strokeDasharray: len, strokeDashoffset: len }, { strokeDashoffset: 0, duration: 1.6, delay: 0.7, ease: "nv.inOut", scrollTrigger: { trigger: ".contact__headline", start: "top 55%", toggleActions: "play none none none" } });
         }
         // Headline leans gently with scroll velocity-free parallax: the two lines slide apart
         gsap.fromTo(".contact__word:first-child .contact__word-inner", { xPercent: -4 }, { xPercent: 2, ease: "none", scrollTrigger: { trigger: ".contact__headline", start: "top bottom", end: "bottom top", scrub: true } });

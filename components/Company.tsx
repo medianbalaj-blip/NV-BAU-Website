@@ -27,7 +27,7 @@ export default function Company() {
       const mm = gsap.matchMedia();
       mm.add(MQ.motion, () => {
         const rows = gsap.utils.toArray<HTMLElement>(".facts__row");
-        const ftl = gsap.timeline({ scrollTrigger: { trigger: ".facts", start: "top 82%", once: true } });
+        const ftl = gsap.timeline({ scrollTrigger: { trigger: ".facts", start: "top 82%", toggleActions: "play none none none" } });
         rows.forEach((row, i) => {
           const dd = row.querySelector("dd")!;
           const text = dd.textContent ?? "";
@@ -42,7 +42,7 @@ export default function Company() {
         gsap.fromTo(
           ".company__logo-plate",
           { rotationY: -85, transformPerspective: 900, transformOrigin: "0% 50%" },
-          { rotationY: 0, duration: 1.6, ease: "elastic.out(1, 0.75)", scrollTrigger: { trigger: ".company__logo", start: "top 88%", once: true } }
+          { rotationY: 0, duration: 1.6, ease: "elastic.out(1, 0.75)", scrollTrigger: { trigger: ".company__logo", start: "top 88%", toggleActions: "play none none none" } }
         );
         gsap.to(".company__logo-plate", { y: -8, rotate: 0.6, duration: 3.2, yoyo: true, repeat: -1, ease: "sine.inOut" });
         gsap.fromTo(

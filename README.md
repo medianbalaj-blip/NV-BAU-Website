@@ -110,9 +110,40 @@ Momentet kryesore («signature»), stilet në `app/signature.css`:
 
 3D (Three.js, pa skedarë modelesh, gjithçka procedurale):
 
-- `lib/structureScene.ts`: skena «Schicht für Schicht». Beton me teksturë dhe normal-map, armaturë, xham,
-  dhe vinç ndërtimi që e ul çatinë në vend. Kamera kinematografike, pluhur në dritë, hije të buta.
-  Etiketat HTML janë të lidhura me pika 3D.
+- `lib/constructionScene.ts` (v3): filmi 3D me 5 kapituj — Bauplan (vija blueprint) → Bau (ndërtimi) → Röntgen/Schnitt (x-ray + prerje) → Explosion → Finale në muzg.
+  - **Ndërtimi realist me elemente të parafabrikuara:** pilota që ngulen me goditje, membranë, rrjeta armature,
+    pllaka bazë e derdhur, kolona me pllaka çeliku, mure bërthame, trarë, pllaka «hollow-core», fasadë me njësi
+    alumini + xham + parapet, ballkone, çati me impiante dhe panele diellore.
+  - **Fizika e ngritjes:** elementet ulen me vinç (litarë, lëkundje kur varen, frenim para kontaktit, «settle» i amortizuar).
+  - **Dritë dhe atmosferë:** qiell me gradient që ndriçon edhe skenën (IBL), dielli lëviz mëngjes → mesditë → muzg,
+    AgX tone mapping, hije, ambient occlusion (GTAO), bloom i lehtë dhe SMAA (desktop), mjegull në thellësi.
+  - **Ambienti:** fshat zviceran (shtëpi me suva, dritare me grila, çati me tjegulla), pyll, rrugë, trotuare,
+    ndriçim rrugor. Shtëpitë, pemët dhe shtyllat vendosen automatikisht jashtë vijës së shikimit të kamerës.
+  - **Kamera:** 24 kuadro (establishing, tracking, low-angle, fly-through mes kolonave, close-up, orbitë finale),
+    një lëvizje e vazhdueshme «dolly» me fov që ndryshon.
+  - **Rezidenca luksoze (`lib/luxuryWorld.ts`):** pas fasadës, çdo kat mobilohet pjesë pas pjese (dysheme lisi,
+    tavan me drita, divan në formë L, tavolinë mermeri, kuzhinë me ishull mermeri dhe stola, tavolinë ngrënieje me
+    6 karrige dhe llamba sferike, dhomë gjumi, studio me bibliotekë, bimë, tablo, perde). Në muzg dritat ndizen kat
+    pas kati. Fasada ka shtylla qoshesh prej travertini, lamela druri, ballkone guri dhe strehë hyrjeje. Në çati ka
+    tarracë me pishinë, pergolë dhe shezlongë.
+  - **Kopshti dhe lagjja:** pishinë me kuvertë druri, portë që hapet, rrugë hyrjeje graniti, dy makina (njëra hyn
+    nga rruga), gardh me gardh të gjelbër, palma, selvi, ullinj dhe drita kopshti. Rreth saj është një lagje me vila
+    moderne përgjatë rrugëve: kate të zhvendosura, xham, grila druri, pishina, gardhe të gjelbra, makina, palma dhe
+    ndriçim rrugor. Vilat dhe pemët vendosen jashtë vijës së shikimit të kamerës.
+  - **Finalja:** dron mbi lagje → zoom drejt pronës → orbitë rreth vilës → mbërritja (porta hapet, makina hyn, dyert
+    e hyrjes rrëshqasin) → kamera hyn në sallon → kuzhinë → tavolinë ngrënieje → del jashtë → hero shot në muzg.
+    Gjatë finales shfaqen shirita «letterbox» dhe tituj kinematografikë për çdo pamje (`BEATS` te `Structure3D.tsx`).
+  - **Lëvizje e vazhdueshme (shader):** era në pemë, palma dhe gardhe të gjelbra, perde që lëvizin lehtë, refleks drite që
+    kalon mbi xhamat, ujë pishine që valëzohet, kamera që «noton» si dron.
+  - **Drita:** kat pas kati me dridhje të shkurtër, dhomë pas dhome gjatë turit brenda (sallon → kuzhinë → ngrënie),
+    oxhak dhe qirinj që dridhen, drita kopshti dhe lagjeje që ndizen me radhë, fenerë makinash në muzg.
+  - **Jetë në kantier:** punëtorë me jelek dhe helmetë në katin ku punohet, kamion betoni (kazani rrotullohet)
+    që hyn për derdhjen, kamion me elemente fasade, makina që qarkullojnë në rrugë.
+  - **Cilësi adaptive:** skena mat kohën reale të kuadrove; nëse kompjuteri është i ngadaltë, heq me radhë AO,
+    bloom dhe rezolucionin, që scroll-i të mbetet i rrjedhshëm.
+  - Elementet strukturore janë «instanced» (një draw call për çdo lloj elementi). Etiketat HTML janë të lidhura me pika 3D.
+- Animacionet «vetëm një herë» përdorin `toggleActions: "play none none none"` dhe jo `once: true`, sepse `once`
+  e fshin trigger-in gjatë një refresh-i dhe GSAP hedh gabim kur faqja hapet në mes të scroll-it.
 - `lib/heroScene.ts`: skeleti strukturor i ndërtesës në hero, i vizatuar kat pas kati.
 - Të dyja ngarkohen me vonesë (lazy) dhe renderojnë vetëm kur janë të dukshme. Kanë cilësime më të lehta në celular.
   Me «reduced motion» shfaqet një kuadër statik, dhe pa WebGL një vizatim SVG ose asgjë.

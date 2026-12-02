@@ -44,7 +44,7 @@ export function setupReveals(scope: HTMLElement | null) {
     els.forEach((el) => {
       const type = el.dataset.reveal ?? "up";
       const delay = parseFloat(el.dataset.delay ?? "0");
-      const st = { trigger: el, start: el.dataset.start ?? "top 88%", once: true } as const;
+      const st = { trigger: el, start: el.dataset.start ?? "top 88%", toggleActions: "play none none none" } as const;
 
       switch (type) {
         case "up":
@@ -74,7 +74,7 @@ export function setupReveals(scope: HTMLElement | null) {
           {
           // SplitText may re-wrap the span, so the stable parent block carries the state
           const host = el.parentElement?.closest<HTMLElement>("p, h2, h3, dd, li") ?? el;
-          ScrollTrigger.create({ trigger: host, start: "top 75%", once: true, onEnter: () => host.classList.add("hl-on") });
+          ScrollTrigger.create({ trigger: host, start: "top 75%", onEnter: () => host.classList.add("hl-on") });
         }
           break;
         case "rule":
