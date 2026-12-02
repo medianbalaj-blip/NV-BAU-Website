@@ -133,12 +133,12 @@ export default function Contact() {
   };
 
   return (
-    <section ref={root} id="kontakt" className="contact section section--light" data-panel data-nav="light" data-no="07" data-label="Kontakt" aria-labelledby="contact-title">
+    <section ref={root} id="kontakt" className="contact section section--light" data-panel data-nav="light" data-no="08" data-label="Kontakt" aria-labelledby="contact-title">
       <Floaters set="a" tone="light" />
       <div className="shell">
         <header className="section-head">
           <span className="eyebrow mono" data-reveal="scramble">
-            (07) — Kontakt
+            (08) — Kontakt
           </span>
           <span className="section-head__rule" data-reveal="rule" />
           <span className="eyebrow mono section-head__meta" data-reveal="scramble" data-delay="0.3">
@@ -164,7 +164,7 @@ export default function Contact() {
           <div className="contact__info">
             <RotatingBadge />
             <p className="contact__lead" data-reveal="words">
-              Erzählen Sie uns von Ihrem Vorhaben – ob Neubau, Umbau oder Sanierung. Wir melden uns mit einer <span className="hl" data-reveal="hl">ersten</span>{" "}
+              Erzählen Sie uns von Ihrem Vorhaben – ob Aushub, Werkleitungen, Gartengestaltung oder Pflästerung. Wir melden uns mit einer <span className="hl" data-reveal="hl">ersten</span>{" "}
               Einschätzung bei Ihnen.
             </p>
 
@@ -172,7 +172,7 @@ export default function Contact() {
               <div>
                 <dt className="mono">Adresse</dt>
                 <dd>
-                  {company.name}
+                  {company.name} · {company.contact}
                   <br />
                   {company.street}
                   <br />

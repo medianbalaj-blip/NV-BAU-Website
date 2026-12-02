@@ -35,3 +35,7 @@ desktop.ini
 
 # local archives
 *.zip
+
+# local copies / extracted downloads (not part of the project)
+* - Copy*
+nv-bau-website/

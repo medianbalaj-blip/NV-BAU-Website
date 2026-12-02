@@ -174,8 +174,8 @@ export default function Hero() {
         <div className="hero__media">
           <div className="hero__media-inner">
             <Image
-              src="/images/hero-concrete.jpg"
-              alt="Monolithische Betonarchitektur im Schwarz-Weiss-Licht"
+              src="/images/real/umgebung-rasen-fahrzeug.jpg"
+              alt="Fertige Umgebung mit neuem Rasen vor einem Holzbau, davor das Fahrzeug von N.V. Bau"
               fill
               priority
               sizes="100vw"
@@ -203,7 +203,7 @@ export default function Hero() {
 
       <div className="hero__content shell">
         <div className="hero__meta mono">
-          <span data-hero-meta>(Bauunternehmen)</span>
+          <span data-hero-meta>(Tiefbau · Gartenbau)</span>
           <span data-hero-meta>
             {company.city} — Kanton {company.canton}
           </span>
@@ -228,8 +228,8 @@ export default function Hero() {
           <span className="hero__rule" aria-hidden="true" />
           <div className="hero__aside">
             <p data-hero-fade>
-              Hochbau, Tiefbau und Baumeisterarbeiten aus {company.city}. Mit dem Anspruch, dass jedes Bauteil seinen
-              Platz über Jahrzehnte hält.
+              Tiefbau und Gartenbau aus {company.city}: Aushub, Werkleitungen, Mauern, Pflästerungen und Gärten – mit dem
+              Anspruch, dass jede Fuge und jede Mauer über Jahrzehnte hält.
             </p>
             <div className="hero__actions">
               <a

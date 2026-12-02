@@ -8,6 +8,9 @@ import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import { SMAAPass } from "three/examples/jsm/postprocessing/SMAAPass.js";
 import { luxMaterials, buildInterior, buildNeighbourhood, buildGarden, glassSweep, LUX_TIME } from "./luxuryWorld";
+import { ShaderPass } from "three/examples/jsm/postprocessing/ShaderPass.js";
+import { BokehPass } from "three/examples/jsm/postprocessing/BokehPass.js";
+import { CinemaShader, CLOUDS_UNIFORMS, CLOUDS_FUNCS, CLOUDS_APPLY, makeLensflare, makeDotTexture, spring, sunOnScreen, createGrass, createStyle, CLAY_SKY, type StyleMode } from "./cinema";
 
 /**
  * «Ein Bauwerk entsteht» — v3: an architectural CGI film in real time.
@@ -33,6 +36,7 @@ export type Anchor = { x: number; y: number; visible: boolean };
 export type ExplodeTag = Anchor & { label: string };
 
 export type ConstructionScene = {
+  setStyle: (m: StyleMode) => void;
   setProgress: (p: number) => void;
   setPointer: (x: number, y: number) => void;
   setVisible: (v: boolean) => void;
@@ -228,13 +232,16 @@ export function createConstructionScene(canvas: HTMLCanvasElement, opts: { lowPo
         sunDir: { value: new THREE.Vector3(0, 1, 0) },
         sunCol: { value: new THREE.Color() },
         sunAmt: { value: 1 },
+        uCloudT: { value: 0 },
+        uCloudAmt: { value: 0.95 },
+        uCloudLight: { value: 1 },
       },
       vertexShader: `varying vec3 vDir;
 void main() {
   vDir = position;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }`,
-      fragmentShader: `uniform vec3 top; uniform vec3 horizon; uniform vec3 bottom;
+      fragmentShader: CLOUDS_UNIFORMS + CLOUDS_FUNCS + `uniform vec3 top; uniform vec3 horizon; uniform vec3 bottom;
 uniform vec3 sunDir; uniform vec3 sunCol; uniform float sunAmt;
 varying vec3 vDir;
 void main() {
@@ -242,6 +249,7 @@ void main() {
   float h = d.y;
   vec3 c = mix(horizon, top, pow(clamp(h, 0.0, 1.0), 0.36));
   c = mix(c, bottom, smoothstep(0.0, -0.06, h));
+  ${CLOUDS_APPLY}
   float s = max(dot(d, normalize(sunDir)), 0.0);
   c += sunCol * sunAmt * (pow(s, 5.0) * 0.22 + pow(s, 120.0) * 0.9 + smoothstep(0.9994, 0.9997, s) * 7.0);
   gl_FragColor = vec4(c, 1.0);
@@ -1287,6 +1295,7 @@ void main() {
   let composer: EffectComposer | null = null;
   let gtao: GTAOPass | null = null;
   let bloom: UnrealBloomPass | null = null;
+  let bokeh: BokehPass | null = null, cinema: ShaderPass | null = null;
   if (post) {
     composer = new EffectComposer(renderer);
     composer.setPixelRatio(DPR);
@@ -1295,10 +1304,14 @@ void main() {
     gtao.blendIntensity = 0.85;
     gtao.updateGtaoMaterial({ radius: 0.9, distanceExponent: 1.4, thickness: 2.2, scale: 1.1, samples: 12 });
     composer.addPass(gtao);
-    bloom = new UnrealBloomPass(new THREE.Vector2(512, 512), 0.22, 0.55, 0.92);
+    bokeh = new BokehPass(scene, camera, { focus: 30, aperture: 0.0002, maxblur: 0.006 });
+    composer.addPass(bokeh);
+    bloom = new UnrealBloomPass(new THREE.Vector2(512, 512), 0.24, 0.55, 0.9);
     composer.addPass(bloom);
     composer.addPass(new OutputPass());
     composer.addPass(new SMAAPass());
+    cinema = new ShaderPass(CinemaShader);
+    composer.addPass(cinema);
   }
 
   /* ════════════════════════════════════════════════════════════════════
@@ -1395,6 +1408,21 @@ void main() {
     }
     return { hood, garden };
   })();
+  // real grass in the finished garden (east lawn, front lawns, behind the pool)
+  const gardenGrass = createGrass(keep, rand, {
+    count: low ? 12000 : 52000,
+    rects: [
+      [7.2, 11.8, -9.6, 9.6],
+      [-11.8, -0.6, 5.8, 9.6],
+      [4.8, 7.0, 5.0, 9.6],
+      [-11.9, -6.6, -9.6, -7.6],
+    ],
+    exclude: (x, z) => (Math.abs(x) < 6.6 && Math.abs(z) < 4.7) || (x > -12 && x < -6.4 && z > -7.4 && z < 5.4) || (x > -0.6 && x < 4.8 && z > 4.4),
+  });
+  model.add(gardenGrass.mesh);
+  // look: architectural clay model (default) or realistic
+  const style = createStyle(scene);
+  style.set("real");
   function shotAt(P: number) {
     let i = 0;
     while (i < SHOTS.length - 2 && P >= SHOTS[i + 1].p) i++;
@@ -1430,6 +1458,20 @@ void main() {
   const tmpM = new THREE.Matrix4();
   const pops = new Map<THREE.Object3D, number>();
   const sunWarm = new THREE.Color(0xffd9b0), sunNoon = new THREE.Color(0xfff4e6), sunLow = new THREE.Color(0xff9348);
+  const flare = makeLensflare(keep);
+  if (!low) scene.add(flare);
+  // warm motes drifting through the light around the building
+  const MOTES = low ? 90 : 260;
+  const moteGeo = keep(new THREE.BufferGeometry());
+  const motePos = new Float32Array(MOTES * 3);
+  moteGeo.setAttribute("position", new THREE.BufferAttribute(motePos, 3));
+  const moteMat = keep(new THREE.PointsMaterial({ color: 0xfff1cf, size: 0.08, map: makeDotTexture(keep), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+  const motes = new THREE.Points(moteGeo, moteMat);
+  motes.frustumCulled = false;
+  scene.add(motes);
+  const moteSeed = Float32Array.from({ length: MOTES }, () => rand());
+  const camVel = V(), lookVel = V();
+  let sweepAt = -10, focusD = 30;
 
   const EXPLODE_LABELS = ["Baugrund", "Fundament", "Tragwerk", "Geschossdecken", "Fassade", "Dach"];
   const explodeAnchors = [V(-12, -4, 10), V(W / 2 + 1, -2.6, D / 2), V(-W / 2 - 1.2, RY * 0.6, D / 2), V(W / 2 + 0.8, RY * 0.95, -D / 2), V(W / 2 + 4.6, RY * 0.7, D / 2 + 4), V(0, RY + 5 + LEVELS * 4.4, D / 2)];
@@ -1537,6 +1579,7 @@ void main() {
 
     const st = P < 0.075 ? 8 : P >= 0.56 && P < 0.66 ? 9 : STAGE_INDEX(p);
     if (st !== lastStage) {
+      if (lastStage !== -1) sweepAt = time;
       lastStage = st;
       stageCb?.(st);
     }
@@ -1748,11 +1791,13 @@ void main() {
     lux.hood.update(dusk, time);
     lux.garden.update(p, dusk, time);
     setSky(dusk, tone);
+    const clay = style.mode === "clay";
+    if (clay) (["top", "horizon", "bottom"] as const).forEach((k2) => (skyU[k2].value as THREE.Color).lerp(CLAY_SKY[k2], (1 - tone) * (1 - dusk * 0.55)));
     const fog = scene.fog as THREE.Fog;
     fog.color.copy(skyU.horizon.value as THREE.Color).multiplyScalar(0.92);
     fog.near = THREE.MathUtils.lerp(230, 55, tone);
     fog.far = THREE.MathUtils.lerp(900, 150, tone);
-    refreshEnv(Math.round(p * 24) + Math.round(dusk * 6) * 100 + Math.round(tone * 5) * 1000);
+    refreshEnv(Math.round(p * 24) + Math.round(dusk * 6) * 100 + Math.round(tone * 5) * 1000 + (clay ? 50000 : 0));
     duskCb?.(dusk);
     toneCb?.(tone);
 
@@ -1779,10 +1824,13 @@ void main() {
     if (!camInit) {
       camPos.copy(camTarget);
       camLook.copy(lookTarget);
+      camVel.set(0, 0, 0);
+      lookVel.set(0, 0, 0);
       camInit = true;
     } else {
-      camPos.lerp(camTarget, kc);
-      camLook.lerp(lookTarget, kc);
+      // critically damped springs: inertia without overshoot (tighter indoors)
+      spring(camPos, camVel, camTarget, 4.4 + indoor * 2.5, dt);
+      spring(camLook, lookVel, lookTarget, 5.0 + indoor * 2.5, dt);
     }
     camera.position.copy(camPos);
     camera.lookAt(camLook);
@@ -1790,6 +1838,82 @@ void main() {
     if (Math.abs(camera.fov - fov) > 0.01) {
       camera.fov += (fov - camera.fov) * Math.max(kc, dt >= 1 ? 1 : 0);
       camera.updateProjectionMatrix();
+    }
+
+    /* cinema: grade, sun shafts, chapter sweep; rack focus; flare; motes; clouds; garden grass */
+    const day = 1 - tone;
+    if (cinema) {
+      const cu = cinema.uniforms;
+      cu.uTime.value = time;
+      cu.uSweep.value = clamp01((time - sweepAt) / 1.1);
+      cu.uDusk.value = dusk;
+      cu.uVig.value = 0.28 + dusk * 0.12 + tone * 0.1;
+      cu.uGrain.value = 0.04 + tone * 0.02;
+      cu.uRays.value = sunOnScreen(camera, sunDir, cu.uSun.value) * (0.6 + dusk * 0.9) * day * (elev > 0 ? 1 : 0);
+    }
+    if (bokeh) {
+      focusD += (camera.position.distanceTo(camLook) - focusD) * (1 - Math.exp(-dt * 2.2));
+      const bu = bokeh.uniforms as Record<string, THREE.IUniform>;
+      bu.focus.value = focusD;
+      // shallow focus inside the apartment, a touch on the hero shot, none for the drawing
+      bu.aperture.value = (0.00018 + indoor * 0.0011 + smooth(0.985, 1, P) * 0.00012) * day;
+    }
+    flare.position.copy(sunDir).multiplyScalar(1200);
+    flare.visible = elev > 1 && tone < 0.4;
+    moteMat.opacity = (0.08 + dusk * 0.2 + indoor * 0.18) * day * (opts.still ? 0 : 1);
+    for (let i = 0; i < MOTES; i++) {
+      const sd = moteSeed[i];
+      if (indoor > 0.5) {
+        motePos[i * 3] = -6 + ((sd * 997 + time * 0.08) % 8);
+        motePos[i * 3 + 1] = levelY(2) + 0.3 + ((sd * 613 + time * 0.03) % 2.0);
+        motePos[i * 3 + 2] = -3.6 + ((sd * 7919) % 7.2) + Math.sin(time * 0.2 + sd * 40) * 0.2;
+      } else {
+        motePos[i * 3] = -24 + ((sd * 997 + time * 0.25 * (0.5 + sd)) % 48);
+        motePos[i * 3 + 1] = 0.4 + ((sd * 613 + time * 0.05) % (ROOF_Y + 4));
+        motePos[i * 3 + 2] = -14 + ((sd * 7919) % 30) + Math.sin(time * 0.2 + sd * 40) * 0.8;
+      }
+    }
+    moteGeo.attributes.position.needsUpdate = true;
+    skyU.uCloudT.value = time;
+    skyU.uCloudAmt.value = 0.95 * day;
+    skyU.uCloudLight.value = 1 - dusk * 0.45;
+    gardenGrass.uniforms.uTime.value = time;
+    gardenGrass.uniforms.uGrow.value = smooth(0.958, 0.99, p);
+    gardenGrass.mesh.visible = p > 0.955;
+    if (style.mode === "clay") {
+      // studio key light with contrast; a distant soft haze instead of milky fog
+      skyU.uCloudAmt.value = 0.15 * day;
+      const fogC = scene.fog as THREE.Fog;
+      fogC.near *= 0.9;
+      fogC.far *= 0.8;
+      sun.intensity *= 1.1;
+      hemi.intensity *= 0.9;
+      renderer.toneMappingExposure *= 0.95;
+      if (bokeh) {
+        const bu = bokeh.uniforms as Record<string, THREE.IUniform>;
+        bu.aperture.value = Math.min(0.0014, bu.aperture.value * 1.15);
+      }
+      if (cinema) {
+        cinema.uniforms.uGrain.value = 0.018;
+        cinema.uniforms.uAberr.value = 0;
+        cinema.uniforms.uSharp.value = 0.4;
+      }
+      if (gtao) gtao.blendIntensity = 1;
+      if (bloom) {
+        bloom.threshold = 0.97;
+        bloom.strength = 0.18 + dusk * 0.15;
+      }
+      if (cinema) cinema.uniforms.uRays.value *= 0.35;
+    } else {
+      if (bloom) {
+        bloom.threshold = 0.9;
+        bloom.strength = 0.24;
+      }
+      if (cinema) {
+        cinema.uniforms.uAberr.value = 0.6;
+        cinema.uniforms.uSharp.value = 0.25;
+      }
+      if (gtao) gtao.blendIntensity = 0.85;
     }
 
     /* HTML hooks */
@@ -1815,7 +1939,7 @@ void main() {
   }
 
   // adaptive quality: measure real frame times and shed the most expensive effects first
-  let tier = post ? 3 : 1;
+  let tier = post ? 4 : 1;
   let qSum = 0, qN = 0;
   function setDPR(d: number) {
     DPR = Math.min(DPR, d);
@@ -1825,7 +1949,8 @@ void main() {
   }
   function degrade() {
     tier--;
-    if (tier === 2 && gtao) gtao.enabled = false;
+    if (tier === 3 && bokeh) bokeh.enabled = false;
+    else if (tier === 2 && gtao) gtao.enabled = false;
     else if (tier === 1) {
       if (bloom) bloom.enabled = false;
       setDPR(1.25);
@@ -1873,6 +1998,7 @@ void main() {
     composer?.setSize(w, h);
     gtao?.setSize(w * DPR, h * DPR);
     bloom?.setSize(w * DPR, h * DPR);
+    cinema?.uniforms.uRes.value.set(w * DPR, h * DPR);
     aspect = w / h;
     camera.aspect = aspect;
     camera.updateProjectionMatrix();
@@ -1883,6 +2009,17 @@ void main() {
   resize();
 
   return {
+    setStyle(m) {
+      style.set(m);
+      envKey = -1;
+      renderer.toneMapping = m === "clay" ? THREE.ACESFilmicToneMapping : THREE.AgXToneMapping;
+      skyMat.needsUpdate = true;
+      gtao?.updateGtaoMaterial({ radius: m === "clay" ? 1.3 : 0.9, distanceExponent: 1.4, thickness: 2.2, scale: m === "clay" ? 1.3 : 1.1, samples: 12 });
+      if (!visible) {
+        apply(clock.elapsedTime, 0.016);
+        render();
+      }
+    },
     setProgress(v) {
       target = clamp01(v);
       if (!visible) {

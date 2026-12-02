@@ -64,12 +64,12 @@ export default function Process() {
   );
 
   return (
-    <section ref={root} id="arbeitsweise" className="process section section--light" data-panel data-nav="light" data-no="05" data-label="Arbeitsweise" aria-labelledby="process-title">
+    <section ref={root} id="arbeitsweise" className="process section section--light" data-panel data-nav="light" data-no="06" data-label="Arbeitsweise" aria-labelledby="process-title">
       <Floaters set="b" tone="light" />
       <div className="shell">
         <header className="section-head">
           <span className="eyebrow mono" data-reveal="scramble">
-            (05) — Arbeitsweise
+            (06) — Arbeitsweise
           </span>
           <span className="section-head__rule" data-reveal="rule" />
           <span className="eyebrow mono section-head__meta" data-reveal="scramble" data-delay="0.3">

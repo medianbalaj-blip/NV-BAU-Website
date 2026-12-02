@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { gsap, ScrollTrigger, useGSAP, MQ } from "@/lib/gsap";
 
 /**
- * A circular stamp — "Jetzt anfragen · NV Bau · Beromünster" — that turns slowly,
+ * A circular stamp — "Jetzt anfragen · N.V. Bau · St. Margrethen" — that turns slowly,
  * speeds up with scroll velocity and leads to the form. Magnetic on desktop.
  */
 export default function RotatingBadge({ target = "anfrage-form" }: { target?: string }) {
@@ -40,7 +40,7 @@ export default function RotatingBadge({ target = "anfrage-form" }: { target?: st
     { scope: root }
   );
 
-  const text = "JETZT ANFRAGEN · NV BAU · BEROMÜNSTER · ";
+  const text = "JETZT ANFRAGEN · N.V. BAU · ST. MARGRETHEN · ";
   return (
     <a ref={root} href={`#${target}`} className="badge" data-magnetic="0.4" data-cursor="Anfrage" aria-label="Zum Anfrageformular">
       <svg className="badge__ring" viewBox="0 0 200 200" aria-hidden="true">

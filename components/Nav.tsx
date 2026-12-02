@@ -10,9 +10,9 @@ import { company, nav, services } from "@/content/site";
 const menuImages = [
   services[0].image,
   "/images/interlude-void.jpg",
-  "/images/work-aerial.jpg",
+  "/images/real/aushub-leitungen.jpg",
   "/images/process-plan.jpg",
-  "/images/company-landscape.jpg",
+  "/images/region/rheintal-bodensee.jpg",
   "/images/closing-silhouette.jpg",
 ];
 
@@ -265,7 +265,7 @@ export default function Nav() {
           <span>
             {company.street}, {company.zip} {company.city}
           </span>
-          <span>Kanton {company.canton} · Schweiz</span>
+          <span>{company.phone ?? `Kanton ${company.canton} · Schweiz`}</span>
         </div>
       </div>
     </>

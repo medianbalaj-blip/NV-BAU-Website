@@ -6,6 +6,8 @@ import Hero from "@/components/Hero";
 import Intro from "@/components/Intro";
 import Services from "@/components/Services";
 import Structure3D from "@/components/Structure3D";
+import Services3D from "@/components/Services3D";
+import BeforeAfter from "@/components/BeforeAfter";
 import Interlude from "@/components/Interlude";
 import Projects from "@/components/Projects";
 import Process from "@/components/Process";
@@ -20,8 +22,11 @@ import { company } from "@/content/site";
 
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "GeneralContractor",
+  "@type": "HomeAndConstructionBusiness",
   name: company.name,
+  telephone: company.phone ?? undefined,
+  email: company.email ?? undefined,
+  areaServed: company.region,
   address: {
     "@type": "PostalAddress",
     streetAddress: company.street,
@@ -47,10 +52,12 @@ export default function Home() {
         <Intro />
         <Marquee />
         <Services />
-        <Structure3D />
+        <Services3D />
+        <Projects />
+        <BeforeAfter />
         <BoardsTransition />
         <Interlude />
-        <Projects />
+        <Structure3D />
         <Process />
         <Company />
         <Contact />

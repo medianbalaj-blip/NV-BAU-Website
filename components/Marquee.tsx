@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { gsap, ScrollTrigger, useGSAP, MQ } from "@/lib/gsap";
 
-const WORDS = ["Hochbau", "Tiefbau", "Baumeisterarbeiten", "Umbau", "Renovation", "Sanierung"];
+const WORDS = ["Abbruch & Aushub", "Werkleitungen", "Baggerarbeiten", "Gartengestaltung", "Gartenpflege", "Hecken- & Baumschnitt", "Pflästerungen", "Belagsarbeiten"];
 
 /**
  * Two counter-running bands of disciplines. They drift on their own and react to

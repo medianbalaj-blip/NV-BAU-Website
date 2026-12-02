@@ -9,10 +9,10 @@ import Floaters from "@/components/Floaters";
 type Token = string | { img: string; alt: string };
 
 const statement: Token[] = [
-  "Wir", "sind", "ein", "Bauunternehmen", "aus", "Beromünster.",
-  { img: "/images/intro-steps.jpg", alt: "" },
+  "Wir", "sind", "N.V.", "Bau", "–", "Tief-", "und", "Gartenbau", "aus", "St.", "Margrethen.",
+  { img: "/images/real/gabionen-treppe.jpg", alt: "" },
   "Wir", "glauben,", "dass", "gutes", "Bauen", "leise", "beginnt:", "mit", "einem", "genauen", "Plan,",
-  { img: "/images/process-rebar.jpg", alt: "" },
+  { img: "/images/real/pflaesterung-hof.jpg", alt: "" },
   "solidem", "Handwerk", "und", "Respekt", "vor", "dem,", "was", "bleibt.",
 ];
 
@@ -93,7 +93,7 @@ export default function Intro() {
           </span>
           <span className="section-head__rule" data-reveal="rule" />
           <span className="eyebrow mono section-head__meta" data-reveal="scramble" data-delay="0.3">
-            NV Bau GmbH
+            N.V. Bau · St. Margrethen
           </span>
         </header>
 
@@ -123,7 +123,7 @@ export default function Intro() {
           <figure className="intro__fig intro__fig--a" data-velocity="y">
             <div className="intro__frame" data-reveal="clip-l" data-tilt="4">
               <div className="intro__parallax" data-parallax="8" data-zoom="1.15">
-                <Image src="/images/intro-steps.jpg" alt="Betonstufen mit Schattenwurf von Ästen" fill sizes="(min-width: 900px) 40vw, 90vw" className="grade" />
+                <Image src="/images/real/terrasse-gabionen.jpg" alt="Neue Terrasse mit Gabionenmauer und Treppe" fill sizes="(min-width: 900px) 40vw, 90vw" className="grade" />
               </div>
             </div>
             <figcaption className="mono caption" data-reveal="scramble">Fig. 01 — Material & Licht</figcaption>
@@ -148,7 +148,7 @@ export default function Intro() {
           <figure className="intro__fig intro__fig--b" data-velocity="y">
             <div className="intro__frame" data-reveal="clip-d" data-delay="0.15" data-tilt="4">
               <div className="intro__parallax" data-parallax="12">
-                <Image src="/images/intro-facade.jpg" alt="Rhythmische Betonfassade mit tiefen Schatten" fill sizes="(min-width: 900px) 26vw, 60vw" className="grade" />
+                <Image src="/images/real/rasenpflege.jpg" alt="Frisch gemähter Rasen mit Streifenmuster" fill sizes="(min-width: 900px) 26vw, 60vw" className="grade" />
               </div>
             </div>
             <figcaption className="mono caption" data-reveal="scramble">Fig. 02 — Rhythmus</figcaption>

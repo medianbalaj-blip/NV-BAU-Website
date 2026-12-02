@@ -8,11 +8,11 @@ import type { ConstructionScene } from "@/lib/constructionScene";
 
 const LAYERS = [
   { no: "01", title: "Baugrund", text: "Das Gelände entsteht, die Baugrube wird ausgehoben.", tag: "Tiefbau" },
-  { no: "02", title: "Fundament", text: "Bodenplatte und Bewehrung legen das Fundament. Der Kran wird gestellt.", tag: "Baumeisterarbeiten" },
-  { no: "03", title: "Tragwerk", text: "Stützen wachsen, Unterzüge schwenken ein — Geschoss für Geschoss.", tag: "Hochbau" },
-  { no: "04", title: "Geschossdecken", text: "Die Decken werden eingeschoben und präzise abgesetzt.", tag: "Hochbau" },
-  { no: "05", title: "Fassade", text: "Glaselemente drehen in ihre Lage und schliessen die Hülle.", tag: "Hochbau" },
-  { no: "06", title: "Dach & Abschluss", text: "Der Kran hebt die Dachplatte ein — das Bauwerk ist geschlossen.", tag: "Hochbau" },
+  { no: "02", title: "Fundament", text: "Bodenplatte und Bewehrung legen das Fundament. Der Kran wird gestellt.", tag: "Tiefbau" },
+  { no: "03", title: "Tragwerk", text: "Stützen wachsen, Unterzüge schwenken ein — Geschoss für Geschoss.", tag: "Visualisierung" },
+  { no: "04", title: "Geschossdecken", text: "Die Decken werden eingeschoben und präzise abgesetzt.", tag: "Visualisierung" },
+  { no: "05", title: "Fassade", text: "Glaselemente drehen in ihre Lage und schliessen die Hülle.", tag: "Visualisierung" },
+  { no: "06", title: "Dach & Abschluss", text: "Der Kran hebt die Dachplatte ein — das Bauwerk ist geschlossen.", tag: "Visualisierung" },
 ];
 const PHASE_LABEL = ["Baugrund", "Fundament", "Tragwerk", "Geschossdecken", "Fassade", "Dach", "Explosionsansicht", "Fertiggestellt", "Bauplan", "Röntgenblick & Schnitt"];
 const CHAPTERS = [
@@ -50,6 +50,23 @@ export default function Structure3D() {
   const trigger = useRef<ScrollTrigger | null>(null);
   const [stage, setStage] = useState(0);
   const [mode, setMode] = useState<"pending" | "webgl" | "fallback">("pending");
+  // look toggle: «Modell» (clay) or «Realistisch», shared by both 3D sections
+  const [look, setLook] = useState<"clay" | "real">("real");
+  useEffect(() => {
+    const saved = window.localStorage.getItem("nv-3d-look-v2");
+    if (saved === "real" || saved === "clay") setLook(saved);
+    const onLook = (e: Event) => setLook((e as CustomEvent<"clay" | "real">).detail);
+    window.addEventListener("nv-look", onLook);
+    return () => window.removeEventListener("nv-look", onLook);
+  }, []);
+  useEffect(() => {
+    scene.current?.setStyle(look);
+  }, [look]);
+  const changeLook = (m: "clay" | "real") => {
+    window.localStorage.setItem("nv-3d-look-v2", m);
+    window.dispatchEvent(new CustomEvent("nv-look", { detail: m }));
+  };
+
   const progressBar = useRef<HTMLSpanElement>(null);
   const pctRef = useRef<HTMLSpanElement>(null);
   const callout = useRef<HTMLDivElement>(null);
@@ -85,6 +102,7 @@ export default function Structure3D() {
         return;
       }
       scene.current = s;
+      s.setStyle((window.localStorage.getItem("nv-3d-look-v2") as "clay" | "real" | null) ?? "real");
       setMode("webgl");
       ro.observe(canvas.current);
       s.setProgress(reduced ? 1 : lastProgress.current);
@@ -264,14 +282,14 @@ export default function Structure3D() {
   const allDone = stage === 6 || stage === 7 || stage === 9;
 
   return (
-    <section ref={root} id="aufbau" className="aufbau section--stone" data-cad data-nav="light" data-no="03" data-label="Aufbau" aria-labelledby="aufbau-title">
+    <section ref={root} id="aufbau" className="aufbau section--stone" data-cad data-nav="light" data-no="05" data-label="Aufbau" aria-labelledby="aufbau-title">
       <div className="aufbau__pin">
         <div className="aufbau__dusk" aria-hidden="true" />
         <div className="aufbau__grid-bg" aria-hidden="true" />
         <div className="shell aufbau__inner">
           <div className="aufbau__copy">
             <span className="eyebrow mono" data-reveal="scramble">
-              (03) — Ein Bauwerk entsteht
+              (05) — Visualisierung · Ein Bauwerk entsteht
             </span>
             <h2 id="aufbau-title" className="display aufbau__title" data-reveal="chars-x">
               Schicht <span className="serif-i">für</span> Schicht.
@@ -292,6 +310,15 @@ export default function Structure3D() {
                 </li>
               ))}
             </ol>
+            <div className="look mono " role="group" aria-label="Darstellung der 3D-Szene">
+              <span className="look__label">Darstellung</span>
+              <button type="button" className={look === "clay" ? "is-on" : ""} aria-pressed={look === "clay"} onClick={() => changeLook("clay")}>
+                Modell
+              </button>
+              <button type="button" className={look === "real" ? "is-on" : ""} aria-pressed={look === "real"} onClick={() => changeLook("real")}>
+                Realistisch
+              </button>
+            </div>
           </div>
 
           <div ref={viewport} className="aufbau__viewport" data-reveal="clip-c" data-start="top 80%">

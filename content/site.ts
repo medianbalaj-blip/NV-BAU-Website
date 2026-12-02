@@ -1,40 +1,40 @@
 /**
  * Zentrale Inhalte & Unternehmensdaten.
  *
- * WICHTIG: Hier stehen nur Angaben, die überprüft wurden, oder klar markierte
- * Platzhalter. Bitte Platzhalter (null / "[…]") durch bestätigte Daten ersetzen,
- * bevor die Seite live geht. Siehe README.md → «Inhalte pflegen».
+ * Quelle der Firmendaten: Visitenkarte von N.V. Bau (Name, Kontakt, Adresse, Leistungen).
+ * Rechtsform und UID sind noch nicht bestätigt → bewusst leer (null) und auf der Seite
+ * als «folgt» markiert. Siehe README.md → «Inhalte pflegen».
  */
 
 export const company = {
-  /** Handelsregister-Name */
-  name: "NV Bau GmbH",
+  /** Name gemäss Visitenkarte */
+  name: "N.V. Bau",
   /** Darstellung in der Wortmarke */
   wordmark: "N.V. Bau",
-  legalForm: "GmbH",
-  street: "Luzernerstrasse 10",
-  zip: "6215",
-  city: "Beromünster",
-  canton: "Luzern",
-  cantonShort: "LU",
+  /** Rechtsform – noch nicht bestätigt */
+  legalForm: null as string | null,
+  /** Ansprechperson gemäss Visitenkarte («Maliqi Nuredin») */
+  contact: "Nuredin Maliqi",
+  street: "Kornaustrasse 11",
+  zip: "9430",
+  city: "St. Margrethen",
+  canton: "St. Gallen",
+  cantonShort: "SG",
+  region: "St. Galler Rheintal",
   country: "Schweiz",
-  uid: "CHE-344.388.946",
-  /** Koordinaten des Ortes Beromünster (Ortsangabe, nicht Firmenadresse-genau) */
-  coordinates: "47.206° N  8.193° E",
-
-  /**
-   * Noch NICHT bestätigt → bewusst leer gelassen.
-   * Sobald bestätigt, hier eintragen; die Seite blendet die Angaben automatisch ein
-   * und das Kontaktformular öffnet dann das E-Mail-Programm mit dieser Adresse.
-   */
-  email: null as string | null,
-  phone: null as string | null,
+  /** UID – noch nicht bestätigt */
+  uid: null as string | null,
+  /** Koordinaten des Ortes St. Margrethen (Ortsangabe, nicht adressgenau) */
+  coordinates: "47.452° N  9.637° E",
+  email: "nvbau9430@gmail.com" as string | null,
+  phone: "+41 76 410 79 43" as string | null,
   website: "nvbau.ch",
 } as const;
 
 export type Service = {
   id: string;
   no: string;
+  group: "Tiefbau" | "Gartenbau";
   title: string;
   kicker: string;
   text: string;
@@ -43,131 +43,193 @@ export type Service = {
   alt: string;
 };
 
-/**
- * Leistungsbereiche gemäss Projektbriefing.
- * Bitte mit dem Unternehmen abgleichen und bei Bedarf anpassen/entfernen.
- */
+/** Leistungen gemäss Visitenkarte (Tiefbau · Gartenbau). Bilder: eigene Baustellen von N.V. Bau. */
 export const services: Service[] = [
   {
-    id: "hochbau",
+    id: "abbruch",
     no: "01",
-    title: "Hochbau",
-    kicker: "Tragwerk · Rohbau · Struktur",
-    text: "Vom ersten Betonelement bis zum fertigen Rohbau: tragende Strukturen, die mit Sorgfalt geplant und mit Präzision umgesetzt werden.",
-    points: ["Rohbauarbeiten", "Stahlbeton", "Tragende Bauteile"],
-    image: "/images/hochbau-frame.jpg",
-    alt: "Rohbau eines mehrgeschossigen Gebäudes mit Betonstruktur",
+    group: "Tiefbau",
+    title: "Abbruch & Aushub",
+    kicker: "Tiefbau · Abbruch · Aushub",
+    text: "Alte Beläge, Fundamente und Mauern sauber zurückbauen, Material trennen und den Baugrund für das Neue freilegen.",
+    points: ["Abbrucharbeiten", "Aushubarbeiten", "Materialtrennung"],
+    image: "/images/real/abbruch-spitzhammer.jpg",
+    alt: "Mitarbeiter von N.V. Bau bricht mit dem Spitzhammer eine alte Betonleitung auf",
   },
   {
-    id: "tiefbau",
+    id: "werkleitungen",
     no: "02",
-    title: "Tiefbau",
-    kicker: "Aushub · Erdarbeiten · Fundament",
-    text: "Alles, was ein Bauwerk trägt, beginnt im Boden. Aushub, Erdbewegung und Vorbereitung des Baugrunds – sauber, kontrolliert, vorausschauend.",
-    points: ["Aushub", "Erdarbeiten", "Baugrund"],
-    image: "/images/tiefbau-excavator.jpg",
-    alt: "Bagger bei Erdarbeiten vor einer Berglandschaft",
+    group: "Tiefbau",
+    title: "Werk­leitungen",
+    kicker: "Tiefbau · Kanalisation · Anschlüsse",
+    text: "Gräben öffnen, Leitungen und Schächte fachgerecht verlegen, anschliessen und sauber verfüllen – für Abwasser, Sickerleitungen und Hausanschlüsse.",
+    points: ["Leitungsbau", "Kontrollschächte", "Hausanschlüsse"],
+    image: "/images/real/werkleitungen-kanal.jpg",
+    alt: "Neue orange Kanalisationsrohre in einem Graben entlang einer Hausfassade",
   },
   {
-    id: "baumeister",
+    id: "bagger",
     no: "03",
-    title: "Baumeister­arbeiten",
-    kicker: "Beton · Mauerwerk · Schalung",
-    text: "Das klassische Handwerk des Bauens: Beton, Mauerwerk und Schalung, ausgeführt mit Erfahrung im Detail und Respekt vor dem Material.",
-    points: ["Betonarbeiten", "Mauerwerk", "Schalungsbau"],
-    image: "/images/baumeister-concrete.jpg",
-    alt: "Frischbeton wird über eine Rinne eingebracht",
+    group: "Tiefbau",
+    title: "Bagger­arbeiten",
+    kicker: "Tiefbau · Bagger · Erdbewegung",
+    text: "Mit dem Kleinbagger auch dort, wo es eng wird: Erdbewegung, Planie und das Versetzen schwerer Blocksteine – präzise und bodenschonend.",
+    points: ["Kleinbagger", "Erdbewegung", "Blocksteine versetzen"],
+    image: "/images/real/bagger-granitmauer.jpg",
+    alt: "Kleinbagger von N.V. Bau vor einer neu gesetzten Granit-Blocksteinmauer",
   },
   {
-    id: "umbau",
+    id: "gartengestaltung",
     no: "04",
-    title: "Umbau",
-    kicker: "Bestand · Anpassung · Erweiterung",
-    text: "Bestehende Gebäude neu denken: Wände versetzen, Räume öffnen, Strukturen verstärken – mit Rücksicht auf das, was bleibt.",
-    points: ["Umbauten", "Durchbrüche", "Abstützungen"],
-    image: "/images/umbau-interior.jpg",
-    alt: "Innenraum im Umbau mit Stahlstützen",
+    group: "Gartenbau",
+    title: "Garten­gestaltung",
+    kicker: "Gartenbau · Mauern · Treppen · Rasen",
+    text: "Vom Hang zum nutzbaren Garten: Gabionen- und Blocksteinmauern, Treppen, Geröllflächen und neuer Rasen – geplant als Ganzes.",
+    points: ["Gabionenmauern", "Treppen", "Rollrasen"],
+    image: "/images/real/gabionen-treppe.jpg",
+    alt: "Lange Gabionenmauer mit Betontreppe und neuem Geröllstreifen an einem Hang",
   },
   {
-    id: "sanierung",
+    id: "gartenpflege",
     no: "05",
-    title: "Renovation & Sanierung",
-    kicker: "Substanz · Werterhalt · Erneuerung",
-    text: "Bausubstanz erhalten und erneuern. Schäden erkennen, fachgerecht beheben und Gebäude für die nächsten Jahrzehnte vorbereiten.",
-    points: ["Renovation", "Sanierung", "Instandsetzung"],
-    image: "/images/sanierung-wall.jpg",
-    alt: "Verwitterte Wand mit freigelegtem Mauerwerk unter dem Putz",
+    group: "Gartenbau",
+    title: "Garten­pflege & Schnitt",
+    kicker: "Gartenbau · Pflege · Hecken · Bäume",
+    text: "Rasen, Hecken und Bäume in Form halten: regelmässige Gartenpflege sowie Hecken- und Baumbeschnitt zur richtigen Jahreszeit.",
+    points: ["Gartenpflege", "Heckenschnitt", "Baumbeschnitt"],
+    image: "/images/real/rasenpflege.jpg",
+    alt: "Frisch gemähter Rasen mit Streifenmuster vor einem modernen Wohnhaus",
+  },
+  {
+    id: "belaege",
+    no: "06",
+    group: "Gartenbau",
+    title: "Pfläste­rungen & Beläge",
+    kicker: "Gartenbau · Pflästerung · Platten",
+    text: "Vorplätze, Zufahrten und Terrassen: Pflästerungen und Plattenbeläge auf tragfähigem Unterbau, mit sauberen Fugen und Gefälle.",
+    points: ["Pflästerungen", "Terrassenplatten", "Belagsarbeiten"],
+    image: "/images/real/pflaesterung-hof.jpg",
+    alt: "Neu gepflästerter Vorplatz mit Granit-Blocksteinmauer vor einem Holzbau",
   },
 ];
 
-export type ProjectSlot = {
+export type Project = {
   slot: string;
+  title: string;
   category: string;
+  work: string;
   image: string;
   alt: string;
 };
 
-/**
- * Referenz-Platzhalter. Es handelt sich NICHT um NV-Bau-Projekte, sondern um
- * Stimmungsbilder. Für echte Referenzen: Bild, Titel, Ort, Jahr, Leistung ergänzen.
- */
-export const projectSlots: ProjectSlot[] = [
-  { slot: "01", category: "Hochbau", image: "/images/work-rebar-mesh.jpg", alt: "Stimmungsbild: Armierung auf einer Baustelle" },
-  { slot: "02", category: "Tiefbau", image: "/images/work-excavator.jpg", alt: "Stimmungsbild: Bagger bei Aushubarbeiten" },
-  { slot: "03", category: "Baustelle", image: "/images/work-aerial.jpg", alt: "Stimmungsbild: Grossbaustelle aus der Luft" },
-  { slot: "04", category: "Rohbau", image: "/images/work-site.jpg", alt: "Stimmungsbild: Baustelle von oben" },
-  { slot: "05", category: "Infrastruktur", image: "/images/work-dusk.jpg", alt: "Stimmungsbild: Baukräne in der Abenddämmerung" },
+/** Eigene Baustellen von N.V. Bau (Fotos: N.V. Bau). Ort/Jahr bei Bedarf ergänzen. */
+export const projects: Project[] = [
+  {
+    slot: "01",
+    title: "Hang mit Gabionen",
+    category: "Gartengestaltung",
+    work: "Gabionenmauer · Treppe",
+    image: "/images/real/gabionen-treppe.jpg",
+    alt: "Gabionenmauer mit Betontreppe an einem Hang",
+  },
+  {
+    slot: "02",
+    title: "Terrasse über dem Garten",
+    category: "Belagsarbeiten",
+    work: "Platten · Gabionen",
+    image: "/images/real/terrasse-gabionen.jpg",
+    alt: "Neue Terrasse auf einer Gabionenmauer mit Treppe zum Garten",
+  },
+  {
+    slot: "03",
+    title: "Grossformatige Platten",
+    category: "Belagsarbeiten",
+    work: "Terrassenbelag",
+    image: "/images/real/terrasse-platten.jpg",
+    alt: "Grossformatige graue Terrassenplatten mit Spiegelung",
+  },
+  {
+    slot: "04",
+    title: "Vorplatz & Zufahrt",
+    category: "Pflästerung",
+    work: "Pflästerung · Blocksteine",
+    image: "/images/real/pflaesterung-vorplatz.jpg",
+    alt: "Gepflästerter Vorplatz mit Granitmauer und Fahrzeug von N.V. Bau",
+  },
+  {
+    slot: "05",
+    title: "Leitungen im Graben",
+    category: "Tiefbau",
+    work: "Aushub · Werkleitungen",
+    image: "/images/real/aushub-leitungen.jpg",
+    alt: "Bagger und geöffneter Graben mit freigelegten Leitungen an einer Strasse",
+  },
+  {
+    slot: "06",
+    title: "Rollrasen & Kiesrand",
+    category: "Gartengestaltung",
+    work: "Rasen · Kiesstreifen",
+    image: "/images/real/rollrasen-kiesrand.jpg",
+    alt: "Neuer Rollrasen mit Kiesstreifen und Randsteinen",
+  },
 ];
+
+/** Vorher / Nachher – gleiche Liegenschaft (Fotos: N.V. Bau) */
+export const beforeAfter = {
+  before: { image: "/images/real/vorher-hang.jpg", alt: "Vorher: verwilderter Hang mit alter Steintreppe" },
+  after: { image: "/images/real/nachher-gabionen.jpg", alt: "Nachher: Gabionenmauer, neue Treppe und Terrasse" },
+};
 
 export const process = [
   {
     no: "01",
-    title: "Planung",
-    text: "Gutes Bauen beginnt am Plan. Wer die Aufgabe versteht, trifft auf der Baustelle die richtigen Entscheidungen.",
+    title: "Besichtigung",
+    text: "Wir schauen uns das Grundstück vor Ort an, hören zu und klären, was der Boden, der Hang und das Budget zulassen.",
     image: "/images/process-plan.jpg",
-    alt: "Person prüft einen Bauplan",
+    alt: "Person prüft einen Plan",
   },
   {
     no: "02",
     title: "Präzision",
-    text: "Masse, Achsen, Höhen. Was am Anfang genau ist, bleibt es bis zum Schluss.",
+    text: "Höhen, Gefälle, Fluchten. Was am Anfang genau eingemessen ist, bleibt es bis zum Schluss.",
     image: "/images/process-stairs.jpg",
     alt: "Präzise Betontreppe mit klaren Schatten",
   },
   {
     no: "03",
     title: "Vorbereitung",
-    text: "Material, Maschinen und Abläufe stehen bereit, bevor sie gebraucht werden.",
-    image: "/images/process-rebar.jpg",
-    alt: "Gebündelter Bewehrungsstahl",
+    text: "Maschinen, Material und Abläufe stehen bereit, bevor der Bagger das erste Mal ansetzt.",
+    image: "/images/real/aushub-start.jpg",
+    alt: "Kleinbagger beginnt mit dem Aushub in einem Garten",
   },
   {
     no: "04",
     title: "Ausführung",
-    text: "Handwerk mit Verantwortung: konzentriert, sicher und im Takt der Baustelle.",
-    image: "/images/process-steel.jpg",
-    alt: "Arbeiter an einer Stahlbewehrung",
+    text: "Handwerk mit Verantwortung: konzentriert, sicher und mit Rücksicht auf Nachbarn und Bestand.",
+    image: "/images/real/gabionen-arbeit.jpg",
+    alt: "Mitarbeiter von N.V. Bau bereitet ein Beet neben einer Gabionenmauer vor",
   },
   {
     no: "05",
     title: "Abschluss",
-    text: "Saubere Übergaben und Oberflächen, die zeigen, mit welcher Sorgfalt gearbeitet wurde.",
-    image: "/images/process-finish.jpg",
-    alt: "Fertige Betonfassade vor blauem Himmel",
+    text: "Saubere Übergabe: Platz geräumt, Flächen gereinigt, alles so, wie es geplant war.",
+    image: "/images/real/terrasse-fertig.jpg",
+    alt: "Fertige Terrasse mit grossformatigen Platten",
   },
   {
     no: "06",
-    title: "Qualität",
-    text: "Qualität ist kein Schritt am Ende, sondern eine Haltung, die jeden Schritt begleitet.",
-    image: "/images/intro-facade.jpg",
-    alt: "Rhythmische Betonfassade",
+    title: "Pflege",
+    text: "Auf Wunsch bleiben wir: Rasen, Hecken und Bäume werden regelmässig gepflegt und geschnitten.",
+    image: "/images/real/umgebung-rasen-fahrzeug.jpg",
+    alt: "Gepflegte Umgebung mit Rasen und Fahrzeug von N.V. Bau",
   },
 ];
 
 export const nav = [
   { id: "leistungen", label: "Leistungen" },
-  { id: "aufbau", label: "Aufbau" },
+  { id: "einsatz", label: "Im Einsatz" },
   { id: "referenzen", label: "Referenzen" },
+  { id: "aufbau", label: "Aufbau" },
   { id: "arbeitsweise", label: "Arbeitsweise" },
   { id: "unternehmen", label: "Unternehmen" },
   { id: "kontakt", label: "Kontakt" },

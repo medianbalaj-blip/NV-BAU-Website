@@ -161,10 +161,10 @@ export default function Services() {
             (02) — Leistungen
           </span>
           <h2 id="services-title" className="display services__title" data-reveal="chars" data-drift="3">
-            Vom Baugrund <span className="serif-i">bis zur</span> Dachkante.
+            Vom Aushub <span className="serif-i">bis zum</span> Garten.
           </h2>
           <p className="services__intro" data-reveal="words" data-delay="0.2">
-            Fünf Disziplinen, ein Anspruch: Arbeiten, die man auch nach Jahren noch gerne ansieht.
+            Tiefbau und Gartenbau aus einer Hand – mit eigenem Bagger, eigenem Team und dem Anspruch, dass man die Arbeit auch nach Jahren noch gerne ansieht.
           </p>
           <span className="services__count mono" aria-hidden="true" data-reveal="pop">
             <b>{String(services.length).padStart(2, "0")}</b> Bereiche

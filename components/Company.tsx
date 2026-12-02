@@ -7,14 +7,15 @@ import { setupParallax, setupReveals } from "@/lib/reveal";
 import { company } from "@/content/site";
 import SectionGrid from "@/components/SectionGrid";
 
-/** Only verified company data is shown here (Handelsregister data). */
-const facts: { k: string; v: string }[] = [
+/** Company data as printed on the business card (see content/site.ts). */
+const facts: { k: string; v: string; href?: string }[] = [
   { k: "Firma", v: company.name },
-  { k: "Rechtsform", v: "Gesellschaft mit beschränkter Haftung" },
-  { k: "Sitz", v: `${company.city}, Kanton ${company.canton}` },
+  { k: "Kontakt", v: company.contact },
   { k: "Adresse", v: `${company.street}, ${company.zip} ${company.city}` },
-  { k: "UID", v: company.uid },
-  { k: "Tätigkeit", v: "Bauunternehmen" },
+  { k: "Region", v: `${company.region} · Kanton ${company.canton}` },
+  ...(company.phone ? [{ k: "Telefon", v: company.phone, href: `tel:${company.phone.replace(/s/g, "")}` }] : []),
+  ...(company.email ? [{ k: "E-Mail", v: company.email, href: `mailto:${company.email}` }] : []),
+  { k: "Tätigkeit", v: "Tiefbau · Gartenbau" },
 ];
 
 export default function Company() {
@@ -30,12 +31,13 @@ export default function Company() {
         const ftl = gsap.timeline({ scrollTrigger: { trigger: ".facts", start: "top 82%", toggleActions: "play none none none" } });
         rows.forEach((row, i) => {
           const dd = row.querySelector("dd")!;
-          const text = dd.textContent ?? "";
+          const tgt = dd.querySelector<HTMLElement>("a") ?? dd; // keep links intact while scrambling
+          const text = tgt.textContent ?? "";
           ftl
             .from(row, { "--rule": 0, duration: 1.2, ease: "nv.inOut" }, i * 0.09)
             .from(row.querySelector("dt"), { x: -20, autoAlpha: 0, duration: 0.8 }, i * 0.09 + 0.1)
             .fromTo(dd, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.2 }, i * 0.09 + 0.2)
-            .to(dd, { duration: 0.9, scrambleText: { text, chars: "0123456789.-ABCDEFGHNUV", speed: 0.8, revealDelay: 0.2 }, ease: "none" }, i * 0.09 + 0.2);
+            .to(tgt, { duration: 0.9, scrambleText: { text, chars: "0123456789.-ABCDEFGHNUV@", speed: 0.8, revealDelay: 0.2 }, ease: "none" }, i * 0.09 + 0.2);
         });
         // Outline word slowly fills with stone as the section is read
         gsap.fromTo(".company__big", { "--fill": "0%" }, { "--fill": "100%", ease: "none", scrollTrigger: { trigger: root.current, start: "top 70%", end: "bottom 40%", scrub: true } });
@@ -56,38 +58,38 @@ export default function Company() {
   );
 
   return (
-    <section ref={root} id="unternehmen" className="company section section--dark" data-panel data-nav="dark" data-spotlight data-no="06" data-label="Unternehmen" aria-labelledby="company-title">
+    <section ref={root} id="unternehmen" className="company section section--dark" data-panel data-nav="dark" data-spotlight data-no="07" data-label="Unternehmen" aria-labelledby="company-title">
       <SectionGrid tone="dark" cols={8} />
       <p className="company__big" aria-hidden="true">
-        Beromünster
+        Rheintal
       </p>
       <div className="shell company__grid">
         <figure className="company__media">
           <div className="company__frame" data-reveal="clip-d" data-tilt="3">
             <div className="company__parallax" data-parallax="8" data-zoom="1.18">
-              <Image src="/images/company-landscape.jpg" alt="Voralpine Landschaft mit Wiesen, Wald und Bergen" fill sizes="(min-width: 900px) 46vw, 92vw" className="grade" />
+              <Image src="/images/region/rheintal-bodensee.jpg" alt="Luftbild des St. Galler Rheintals mit dem Bodensee im Hintergrund" fill sizes="(min-width: 900px) 46vw, 92vw" className="grade" />
             </div>
           </div>
-          <figcaption className="caption mono" data-reveal="scramble">Zentralschweiz — Stimmungsbild</figcaption>
+          <figcaption className="caption mono" data-reveal="scramble">Rheintal &amp; Bodensee — Foto: Asurnipal, CC BY-SA 4.0, Wikimedia Commons</figcaption>
         </figure>
 
         <div className="company__copy">
           <span className="eyebrow mono" data-reveal="scramble">
-            (06) — Unternehmen
+            (07) — Unternehmen
           </span>
           <h2 id="company-title" className="display company__title" data-reveal="chars-x" data-drift="3">
-            Verwurzelt <span className="serif-i">im</span> Kanton Luzern.
+            Zuhause <span className="serif-i">im</span> Rheintal.
           </h2>
           <p className="company__lead" data-reveal="words" data-delay="0.2">
-            NV Bau ist ein Bauunternehmen mit Sitz in {company.city}, im Herzen des Kantons Luzern. Direkte Wege,
-            klare Kommunikation und ein <span className="hl" data-reveal="hl">hoher Anspruch</span> an die Ausführung prägen unsere Arbeit.
+            N.V. Bau ist ein Tief- und Gartenbauunternehmen aus {company.city}, zwischen Rhein und Bodensee. Direkte Wege,
+            klare Absprachen und ein <span className="hl" data-reveal="hl">hoher Anspruch</span> an die Ausführung prägen unsere Arbeit.
           </p>
 
           <dl className="facts">
             {facts.map((f) => (
               <div key={f.k} className="facts__row">
                 <dt className="mono">{f.k}</dt>
-                <dd>{f.v}</dd>
+                <dd>{f.href ? <a className="link" href={f.href}>{f.v}</a> : f.v}</dd>
               </div>
             ))}
           </dl>

@@ -100,6 +100,22 @@ export default function Footer({ minimal = false }: { minimal?: boolean }) {
                 {company.zip} {company.city}
                 <br />
                 Kanton {company.canton}, {company.country}
+                {company.phone && (
+                  <>
+                    <br />
+                    <a className="link" href={`tel:${company.phone.replace(/\s/g, "")}`}>
+                      {company.phone}
+                    </a>
+                  </>
+                )}
+                {company.email && (
+                  <>
+                    <br />
+                    <a className="link" href={`mailto:${company.email}`}>
+                      {company.email}
+                    </a>
+                  </>
+                )}
               </address>
             </div>
             <div className="footer__col">
@@ -141,7 +157,7 @@ export default function Footer({ minimal = false }: { minimal?: boolean }) {
           <span>
             {company.city} · {company.cantonShort} · CH
           </span>
-          <span>Bilder: Unsplash (Stimmungsbilder)</span>
+          <span>Fotos: N.V. Bau · ergänzend Unsplash & Wikimedia Commons</span>
         </div>
       </div>
     </footer>

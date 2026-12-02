@@ -14,6 +14,8 @@ export default function Impressum() {
           <p>
             {company.name}
             <br />
+            {company.contact}
+            <br />
             {company.street}
             <br />
             {company.zip} {company.city}
@@ -32,11 +34,9 @@ export default function Impressum() {
         <section>
           <h2>Handelsregister</h2>
           <p>
-            Rechtsform: Gesellschaft mit beschränkter Haftung (GmbH)
+            Rechtsform: {company.legalForm ?? <span className="placeholder">[folgt]</span>}
             <br />
-            UID: {company.uid}
-            <br />
-            Vertretungsberechtigte Person(en): <span className="placeholder">[gemäss Handelsregister ergänzen]</span>
+            UID: {company.uid ?? <span className="placeholder">[folgt]</span>}
           </p>
         </section>
         <section>
@@ -50,8 +50,14 @@ export default function Impressum() {
         <section>
           <h2>Bildnachweis</h2>
           <p>
-            Fotografien: Unsplash (unsplash.com), verwendet gemäss Unsplash-Lizenz. Es handelt sich um Stimmungsbilder und
-            nicht um Projekte der {company.name}.
+            Baustellen- und Referenzfotos: {company.name}.
+            <br />
+            Luftbild St. Galler Rheintal / Bodensee: Asurnipal, Wikimedia Commons, Lizenz CC BY-SA 4.0
+            (commons.wikimedia.org).
+            <br />
+            Weitere Stimmungsbilder: Unsplash (unsplash.com), verwendet gemäss Unsplash-Lizenz – keine Projekte der {company.name}.
+            <br />
+            3D-Darstellungen sind Visualisierungen und zeigen keine ausgeführten Projekte.
           </p>
         </section>
       </LegalPage>

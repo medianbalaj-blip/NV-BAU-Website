@@ -34,19 +34,19 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://nvbau.ch";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: `${company.name} — Bauunternehmen in ${company.city}`,
+    default: `${company.name} — Tiefbau & Gartenbau in ${company.city}`,
     template: `%s — ${company.name}`,
   },
   description:
-    "NV Bau GmbH aus Beromünster (LU): Hochbau, Tiefbau, Baumeisterarbeiten, Umbau sowie Renovation und Sanierung – präzise ausgeführt.",
+    "N.V. Bau aus St. Margrethen (SG): Abbruch und Aushub, Werkleitungen, Baggerarbeiten, Gartengestaltung, Gartenpflege, Hecken- und Baumschnitt, Pflästerungen und Belagsarbeiten.",
   applicationName: company.name,
   openGraph: {
     type: "website",
     locale: "de_CH",
     siteName: company.name,
     title: `${company.name} — Gebaut, um zu bleiben.`,
-    description: "Bauunternehmen in Beromünster, Kanton Luzern.",
-    images: [{ url: "/images/hero-concrete.jpg", width: 2400, height: 1600, alt: "Betonarchitektur" }],
+    description: "Tiefbau und Gartenbau in St. Margrethen, Kanton St. Gallen.",
+    images: [{ url: "/images/real/umgebung-rasen-fahrzeug.jpg", width: 1600, height: 1200, alt: "Fertige Umgebung mit Rasen, Fahrzeug von N.V. Bau" }],
   },
   twitter: { card: "summary_large_image" },
   robots: { index: true, follow: true },

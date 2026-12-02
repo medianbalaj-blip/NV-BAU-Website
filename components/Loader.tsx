@@ -156,9 +156,9 @@ export default function Loader() {
       </div>
 
       <div className="loader__meta mono">
-        <span>NV Bau GmbH</span>
-        <span>Beromünster · Kanton Luzern</span>
-        <span>47.206° N · 8.193° E</span>
+        <span>N.V. Bau · Tiefbau & Gartenbau</span>
+        <span>St. Margrethen · Kanton St. Gallen</span>
+        <span>47.452° N · 9.637° E</span>
       </div>
 
       <div className="loader__inner">

@@ -4,12 +4,12 @@ import Image from "next/image";
 import { useRef } from "react";
 import { gsap, useGSAP, MQ } from "@/lib/gsap";
 import { setupReveals } from "@/lib/reveal";
-import { projectSlots } from "@/content/site";
+import { projects } from "@/content/site";
 
 /**
  * Referenzen — structurally ready for real projects.
  * The current images are mood photographs (clearly labelled), NOT NV Bau projects.
- * Replace entries in content/site.ts → projectSlots with real data when available.
+ * Entries come from content/site.ts → projects (own photos of N.V. Bau).
  */
 export default function Projects() {
   const root = useRef<HTMLElement>(null);
@@ -137,47 +137,41 @@ export default function Projects() {
               Arbeit, <span className="serif-i">die</span> bleibt.
             </h2>
             <p className="work__lead" data-reveal="words" data-delay="0.25">
-              Hier entsteht unser Referenzarchiv. Ausgewählte Bauprojekte von NV Bau werden in Kürze mit Bildern, Ort und
-              Leistungsumfang vorgestellt.
+              Eine Auswahl unserer Baustellen: Mauern, Treppen, Terrassen, Pflästerungen, Leitungen und Rasen – fotografiert
+              direkt vor Ort.
             </p>
             <p className="work__note mono" data-reveal="blur" data-delay="0.5">
-              <span className="dot" aria-hidden="true" /> Abgebildet: Stimmungsbilder, keine NV-Bau-Projekte
+              <span className="dot" aria-hidden="true" /> Eigene Fotos · N.V. Bau
             </p>
           </header>
 
-          {projectSlots.map((p, i) => (
-            <article key={p.slot} className={`slot slot--${(i % 3) + 1}`} data-cursor="In Vorbereitung" data-velocity="x">
+          {projects.map((p, i) => (
+            <article key={p.slot} className={`slot slot--${(i % 3) + 1}`} data-cursor={p.category} data-velocity="x">
               <div className="slot__frame" data-tilt="5">
                 <div className="slot__img-inner">
                   <Image src={p.image} alt={p.alt} fill sizes="(min-width: 900px) 46vw, 92vw" className="grade" />
                 </div>
-                <span className="slot__badge mono">Platzhalter</span>
+                <span className="slot__badge mono">{p.category}</span>
                 <span className="slot__sheen" aria-hidden="true" />
                 <span className="slot__blueprint" aria-hidden="true">
                   <span className="slot__dim slot__dim--h mono">Achse {String.fromCharCode(65 + i)}–{String.fromCharCode(66 + i)}</span>
                   <span className="slot__dim slot__dim--v mono">Niveau ±0.00</span>
                 </span>
                 <span className="slot__view mono" aria-hidden="true">
-                  <span>Projekt in Vorbereitung</span>
+                  <span>{p.work}</span>
                 </span>
               </div>
               <div className="slot__meta">
                 <span className="slot__no mono" data-scramble>P—{p.slot}</span>
-                <h3 className="slot__title">
-                  Projekt <span className="serif-i">folgt</span>
-                </h3>
+                <h3 className="slot__title">{p.title}</h3>
                 <dl className="slot__data mono">
                   <div>
                     <dt>Bereich</dt>
                     <dd>{p.category}</dd>
                   </div>
                   <div>
-                    <dt>Ort</dt>
-                    <dd>—</dd>
-                  </div>
-                  <div>
-                    <dt>Jahr</dt>
-                    <dd>—</dd>
+                    <dt>Leistung</dt>
+                    <dd>{p.work}</dd>
                   </div>
                 </dl>
               </div>

@@ -1,6 +1,6 @@
-# NV Bau GmbH — Website
+# N.V. Bau — Website
 
-Faqe interneti premium për **NV Bau GmbH** (Beromünster, Kanton Luzern).
+Faqe interneti premium për **N.V. Bau** — Tiefbau & Gartenbau, Kornaustrasse 11, 9430 St. Margrethen (SG).
 Gjuha e faqes: **gjermanisht (Zvicër, me «ss» në vend të «ß»)**.
 
 **Teknologjia:** Next.js 16 (App Router) · React 19 · TypeScript · GSAP + ScrollTrigger + SplitText · Lenis (smooth scroll) · Three.js (modeli 3D)
@@ -30,7 +30,7 @@ Kërkohet Node.js 20.9 ose më i ri.
    ```bash
    git init
    git add .
-   git commit -m "NV Bau website"
+   git commit -m "N.V. Bau website"
    git branch -M main
    git remote add origin https://github.com/<user>/<repo>.git
    git push -u origin main
@@ -48,19 +48,20 @@ Të gjitha të dhënat e firmës janë në një vend: **`content/site.ts`**.
 
 | Fusha | Gjendja | Burimi |
 |---|---|---|
-| Emri, forma juridike (GmbH) | ✅ e verifikuar | regjistri tregtar (UID) |
-| Adresa: Luzernerstrasse 10, 6215 Beromünster | ✅ e verifikuar | onlineinfo.ch (regjistri) |
-| UID: CHE-344.388.946 | ✅ e verifikuar | onlineinfo.ch (regjistri) |
-| E-mail | ❌ mungon → `email: null` | duhet nga firma |
-| Telefon | ❌ mungon → `phone: null` | duhet nga firma |
-| Shërbimet (Hochbau, Tiefbau, Baumeisterarbeiten, Umbau, Sanierung) | ⚠️ sipas brief-it, duhen konfirmuar | firma |
-| Referencat / projektet | ❌ nuk ka → slot-e të shënuara «Platzhalter» | firma |
-| Personat përfaqësues (Impressum) | ❌ placeholder | regjistri tregtar |
+| Emri «N.V. Bau», kontakti Nuredin Maliqi | ✅ | kartëvizita |
+| Adresa: Kornaustrasse 11, 9430 St. Margrethen | ✅ | kartëvizita |
+| Telefon +41 76 410 79 43 · E-mail nvbau9430@gmail.com | ✅ | kartëvizita |
+| Shërbimet (Tiefbau: Abbruch/Aushub, Werkleitungen, Baggerarbeiten · Gartenbau: Gartengestaltung, Gartenpflege, Hecken-/Baumbeschnitt, Pflästerungen, Belagsarbeiten) | ✅ | kartëvizita |
+| Fotot e referencave | ✅ foto reale të firmës (17 të përzgjedhura) | firma |
+| Forma juridike, UID | ❌ `null` → në Impressum shfaqet «[folgt]» | regjistri tregtar (zefix.ch) |
 
-- Kur vendosni `email` në `content/site.ts`, formulari i kontaktit hap automatikisht programin e e-mailit me mesazhin e plotësuar,
-  dhe e-maili/telefoni shfaqen te Kontakt, Impressum.
-- **Projektet:** zëvendësoni `projectSlots` me projekte reale (foto + kategori). Fotot aktuale janë *foto atmosfere* nga Unsplash
-  dhe janë shënuar qartë si të tilla në faqe — **nuk janë projekte të NV Bau**.
+- E-maili është vendosur, prandaj formulari i kontaktit hap programin e e-mailit me mesazhin e plotësuar.
+- **UID-ja e vjetër (CHE-344.388.946, «NV Bau GmbH», Beromünster) u hoq:** i përket me shumë gjasë një firme tjetër.
+  Nuk u gjet asnjë regjistrim për «N.V. Bau» në St. Margrethen. Nëse firma është e regjistruar, vendosni `legalForm` dhe `uid`.
+- **Fotot reale** janë në `public/images/real/` (të optimizuara, ~250–480 KB). Projektet: `content/site.ts → projects`,
+  Vorher/Nachher: `beforeAfter`.
+- **Foto e rajonit:** `public/images/region/rheintal-bodensee.jpg` — Asurnipal, Wikimedia Commons, **CC BY-SA 4.0**
+  (atribuimi shfaqet te Unternehmen dhe në Impressum; mos e hiqni).
 - **Datenschutz** (`app/datenschutz/page.tsx`) është shabllon dhe duhet kontrolluar juridikisht para publikimit.
 - Logoja origjinale ndodhet në `public/brand/` (e pandryshuar; vetëm një version i prerë nga hapësira e bardhë).
 
@@ -109,6 +110,35 @@ Momentet kryesore («signature»), stilet në `app/signature.css`:
   (`components/LegalMotion.tsx`).
 
 3D (Three.js, pa skedarë modelesh, gjithçka procedurale):
+
+- `lib/serviceScene.ts` + `components/Services3D.tsx` — **«Im Einsatz»**: një kantier i vetëm që tregon të gjitha
+  shërbimet me scroll: Abbruch (pllaka e vjetër thyhet dhe pjesët fluturojnë në kontejner) → Aushub (bageri hap kanalin,
+  dheu grumbullohet) → Werkleitungen (tubat portokalli/jeshil/blu dhe pusetja ulen në kanal, pastaj mbushet) →
+  Gartengestaltung (kosha gabionësh mbushen me gurë, shkallë blloku) → Pflästerung (shtresë zhavorri, blloqe graniti,
+  pllaka rresht pas rreshti) → Rasen/Hecken/Baum (rasti shtrihet me rrotulla, gardhi i gjelbër pritet, pema krasitet,
+  kositësja lë shirita). Punëtorët me ngjyrat e N.V. Bau lëvizin te puna aktuale.
+  **Cilësia kinematografike (si filmi i ndërtimit):** dron hyrës mbi një lagje me vila, kodra dhe male në horizont,
+  qiell me gradient që ndriçon skenën (IBL), dielli mëngjes → mesditë → orë e artë → muzg, GTAO + bloom + SMAA
+  (desktop, me cilësi adaptive), tekstura procedurale (dhé, zhavorr, beton me çarje, dërrasa druri) me normal-map,
+  era në pemë dhe gardhe, reflekse mbi xhama, bager i detajuar (kabinë, cilindra, kova me dhëmbë), kamion i firmës,
+  barriera kuq-bardhë rreth kanalit, Rüttelplatte, pluhur dhe dhé që fluturon, sprinklera në orën e artë, dhe në
+  finale dritaret e shtëpisë dhe dritat e kopshtit ndizen një nga një. Letterbox + tituj kinematografikë.
+  **Niveli «award» (Awwwards/FWA):** kalim kinematografik me shader (color grading, vinjetë, film grain, aberracion
+  kromatik në skaje, rrezatim drite në çdo ndryshim hapi), hyrje «plan → realitet» (pamja nis si blueprint me rrjetë dhe
+  zhvillohet rrethore në foto), rack focus (depth of field që ndjek subjektin), bar i vërtetë me shader (~70k fije në
+  desktop, 14k në celular) që lëviz nga era, rritet ku bie rasti dhe përkulet në shirita pas kositjes, lens flare te
+  dielli, pluhur i ngrohtë që noton në dritë, kamerë me sustë (inerci pa tejkalim), hover me emrat e elementeve.
+  Cilësia adaptive heq me radhë: DOF → AO → bloom → rezolucion.
+- `lib/cinema.ts` — mjetet e përbashkëta «kinema» për të dy filmat 3D: grading + film grain + vinjetë + aberracion,
+  rreze dielli volumetrike (god rays në ekran), re me shader (fbm) që lëvizin dhe ndriçohen nga dielli, lens flare,
+  kamerë me sustë, bar me shader. Filmi i ndërtesës (`constructionScene.ts`) i përdor tani të gjitha: rack focus
+  (i cekët brenda sallonit), rrezatim drite në çdo fazë, re, rreze, lens flare, pluhur i ngrohtë në dritë (edhe brenda
+  apartamentit) dhe bar i vërtetë në kopshtin e finales.
+- **Stili «Realistisch» (i parazgjedhur) / «Modell»:** të dy filmat 3D shfaqen si maketë arkitekture prej «balte»
+  (tone të bardha mat, AO, dritë studioje, tilt-shift; vetëm ngjyrat theksuese mbeten) — ose realisht. Ndërprerësi
+  «Darstellung» ndodhet nën listën e hapave në të dy seksionet dhe ruhet në `localStorage` (`nv-3d-look-v2`).
+  Kodi: `createStyle()` në `lib/cinema.ts`.
+- `components/BeforeAfter.tsx` — krahasim Vorher/Nachher: ndarja lëviz vetë gjatë scroll-it, pastaj mund të tërhiqet.
 
 - `lib/constructionScene.ts` (v3): filmi 3D me 5 kapituj — Bauplan (vija blueprint) → Bau (ndërtimi) → Röntgen/Schnitt (x-ray + prerje) → Explosion → Finale në muzg.
   - **Ndërtimi realist me elemente të parafabrikuara:** pilota që ngulen me goditje, membranë, rrjeta armature,
