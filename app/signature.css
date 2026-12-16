@@ -260,7 +260,7 @@
 }
 .intro__fig:hover .intro__frame img {
   transform: scale(1.06);
-  filter: saturate(0.8) contrast(1.05);
+  filter: saturate(1.45) brightness(1.04); /* grade is baked in: lift colour back */
 }
 .intro__fig .caption {
   transition: transform 0.6s var(--ease-out), color 0.4s;
@@ -719,7 +719,7 @@
   inset: 0;
   z-index: 200;
   cursor: progress;
-  animation: loader-failsafe 0s 9s forwards;
+  animation: loader-failsafe 0s 5s forwards;
 }
 @keyframes loader-failsafe {
   to {
@@ -1490,85 +1490,71 @@ html:not(.motion) .aufbau__night {
   color: var(--stone);
   border-color: var(--ink);
 }
-.ba__frame {
-  --pos: 50%;
+/* Side-by-side pair: the photos are from different standpoints, so no overlay slider */
+.ba__pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(10px, 1.6vw, 24px);
+}
+.ba__shot {
+  position: relative;
+  margin: 0;
+}
+.ba__media {
   position: relative;
   aspect-ratio: 3 / 4;
-  max-height: 82vh;
-  width: 100%;
   overflow: hidden;
   border-radius: 2px;
   background: #cfcac0;
-  user-select: none;
 }
 .ba__img {
   object-fit: cover;
 }
-.ba__before {
-  position: absolute;
-  inset: 0;
-  clip-path: inset(0 calc(100% - var(--pos)) 0 0);
-}
-.ba__line {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: var(--pos);
-  width: 2px;
-  margin-left: -1px;
-  background: #fff;
-  box-shadow: 0 0 24px rgba(0, 0, 0, 0.35);
-  pointer-events: none;
-}
-.ba__knob {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 54px;
-  height: 54px;
-  margin: -27px 0 0 -27px;
-  border-radius: 50%;
-  background: #fff;
-  color: var(--ink);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  font-size: 1.1rem;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
-}
 .ba__tag {
   position: absolute;
-  top: 16px;
+  top: 12px;
+  left: 12px;
   padding: 6px 10px;
-  font-size: 0.62rem;
-  letter-spacing: 0.16em;
-  background: rgba(13, 14, 12, 0.72);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  background: rgba(13, 14, 12, 0.78);
   color: #f4efe6;
-  backdrop-filter: blur(6px);
   pointer-events: none;
 }
-.ba__tag--before {
-  left: 16px;
-}
 .ba__tag--after {
-  right: 16px;
   background: var(--green-deep);
 }
-.ba__range {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  opacity: 0;
-  cursor: ew-resize;
-  touch-action: pan-y;
+.ba__caption {
+  margin-top: 10px;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: #4b4a45;
 }
-.ba__range:focus-visible + .ba__line,
-.ba__frame:focus-within .ba__knob {
-  outline: 2px solid var(--green);
-  outline-offset: 3px;
+.ba__arrow {
+  position: absolute;
+  top: calc(50% - 40px);
+  right: calc(-1 * clamp(10px, 1.6vw, 24px) / 2 - 20px);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 1.1rem;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+}
+@media (max-width: 559px) {
+  .ba__caption {
+    font-size: 0.8rem;
+  }
+  .ba__arrow {
+    width: 32px;
+    height: 32px;
+    right: -21px;
+    font-size: 0.95rem;
+  }
 }
 @media (min-width: 900px) {
   .ba__grid {
@@ -1577,9 +1563,8 @@ html:not(.motion) .aufbau__night {
   .ba__copy {
     grid-column: 1 / span 5;
   }
-  .ba__frame {
-    grid-column: 7 / span 6;
-    aspect-ratio: 4 / 5;
+  .ba__pair {
+    grid-column: 6 / span 7;
   }
 }
 .einsatz__card-title,

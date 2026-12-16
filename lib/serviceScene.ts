@@ -108,7 +108,7 @@ export function createServiceScene(canvas: HTMLCanvasElement, opts: { lowPower: 
   const low = opts.lowPower;
   const post = !low;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !post, alpha: false, powerPreference: "high-performance" });
-  let DPR = Math.min(window.devicePixelRatio, low ? 1.5 : 1.6);
+  let DPR = Math.min(window.devicePixelRatio, low ? 1.25 : 1.6);
   renderer.setPixelRatio(DPR);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.AgXToneMapping;
@@ -173,7 +173,7 @@ void main(){
   scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xfff0dc, 3.2);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(low ? 1024 : 2048, low ? 1024 : 2048);
+  sun.shadow.mapSize.set(low ? 768 : 2048, low ? 768 : 2048);
   Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 22, bottom: -22, near: 1, far: 140 });
   sun.shadow.camera.updateProjectionMatrix();
   sun.shadow.bias = -0.0004;

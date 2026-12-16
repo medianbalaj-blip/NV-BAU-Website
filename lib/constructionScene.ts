@@ -202,7 +202,7 @@ export function createConstructionScene(canvas: HTMLCanvasElement, opts: { lowPo
   const low = opts.lowPower;
   const post = !low;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !post, alpha: false, powerPreference: "high-performance" });
-  let DPR = Math.min(window.devicePixelRatio, low ? 1.5 : 1.6);
+  let DPR = Math.min(window.devicePixelRatio, low ? 1.25 : 1.6);
   renderer.setPixelRatio(DPR);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.AgXToneMapping;
@@ -302,7 +302,7 @@ void main() {
   scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xfff1de, 3.6);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(low ? 1024 : 2048, low ? 1024 : 2048);
+  sun.shadow.mapSize.set(low ? 768 : 2048, low ? 768 : 2048);
   Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 30, bottom: -18, near: 1, far: 160 });
   sun.shadow.camera.updateProjectionMatrix();
   sun.shadow.bias = -0.00035;
@@ -1956,7 +1956,7 @@ void main() {
       setDPR(1.25);
     } else if (tier === 0) {
       setDPR(1);
-      sun.shadow.mapSize.set(1024, 1024);
+      sun.shadow.mapSize.set(Math.min(sun.shadow.mapSize.x, 1024), Math.min(sun.shadow.mapSize.y, 1024));
       sun.shadow.map?.dispose();
       sun.shadow.map = null;
     }

@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const base = process.env.NEXT_PUBLIC_SITE_URL ?? "https://nvbau.ch";
+import { siteUrl as base } from "@/content/url";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [

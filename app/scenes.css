@@ -181,7 +181,7 @@ html:not(.motion) .hl {
   transition: filter 1.2s var(--ease-out);
 }
 .step.is-active .step__media img {
-  filter: saturate(0.9) contrast(1.05) brightness(1);
+  filter: saturate(1.6) brightness(1.04); /* grade is baked in: lift colour back */
 }
 
 

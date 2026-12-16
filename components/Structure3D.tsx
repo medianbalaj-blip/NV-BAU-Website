@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { gsap, ScrollTrigger, useGSAP, MQ } from "@/lib/gsap";
+import { isLowPowerDevice } from "@/lib/device";
+import { currentSceneLook, useSceneLook, useWebGLSupport } from "@/lib/scene3d";
 import { setupReveals } from "@/lib/reveal";
 import { getLenis } from "@/lib/scroll";
 import type { ConstructionScene } from "@/lib/constructionScene";
@@ -33,15 +35,6 @@ const BEATS = [
   { at: 0.988, title: "Abendstimmung", sub: "Licht für Licht" },
 ];
 
-function hasWebGL() {
-  try {
-    const c = document.createElement("canvas");
-    return !!(c.getContext("webgl2") || c.getContext("webgl"));
-  } catch {
-    return false;
-  }
-}
-
 export default function Structure3D() {
   const root = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -49,23 +42,14 @@ export default function Structure3D() {
   const scene = useRef<ConstructionScene | null>(null);
   const trigger = useRef<ScrollTrigger | null>(null);
   const [stage, setStage] = useState(0);
-  const [mode, setMode] = useState<"pending" | "webgl" | "fallback">("pending");
+  const [sceneMode, setMode] = useState<"pending" | "webgl" | "fallback">("pending");
+  const webglOk = useWebGLSupport();
+  const mode = webglOk ? sceneMode : "fallback";
   // look toggle: «Modell» (clay) or «Realistisch», shared by both 3D sections
-  const [look, setLook] = useState<"clay" | "real">("real");
-  useEffect(() => {
-    const saved = window.localStorage.getItem("nv-3d-look-v2");
-    if (saved === "real" || saved === "clay") setLook(saved);
-    const onLook = (e: Event) => setLook((e as CustomEvent<"clay" | "real">).detail);
-    window.addEventListener("nv-look", onLook);
-    return () => window.removeEventListener("nv-look", onLook);
-  }, []);
+  const [look, changeLook] = useSceneLook();
   useEffect(() => {
     scene.current?.setStyle(look);
   }, [look]);
-  const changeLook = (m: "clay" | "real") => {
-    window.localStorage.setItem("nv-3d-look-v2", m);
-    window.dispatchEvent(new CustomEvent("nv-look", { detail: m }));
-  };
 
   const progressBar = useRef<HTMLSpanElement>(null);
   const pctRef = useRef<HTMLSpanElement>(null);
@@ -81,19 +65,22 @@ export default function Structure3D() {
     const el = root.current;
     const vp = viewport.current;
     if (!el || !vp) return;
-    if (!hasWebGL()) {
-      setMode("fallback");
-      return;
-    }
+    if (!webglOk) return; // the fallback is derived from webglOk
     let disposed = false;
     let io: IntersectionObserver | null = null;
     const ro = new ResizeObserver(() => scene.current?.resize());
     const reduced = window.matchMedia(MQ.reduced).matches;
 
     const init = async () => {
-      const { createConstructionScene } = await import("@/lib/constructionScene");
+      let createConstructionScene: typeof import("@/lib/constructionScene").createConstructionScene;
+      try {
+        ({ createConstructionScene } = await import("@/lib/constructionScene"));
+      } catch {
+        if (!disposed) setMode("fallback"); // chunk failed to load (offline, deploy swap)
+        return;
+      }
       if (disposed || !canvas.current) return;
-      const lowPower = window.matchMedia("(max-width: 899px)").matches || (navigator.hardwareConcurrency ?? 8) <= 4;
+      const lowPower = isLowPowerDevice();
       let s: ConstructionScene;
       try {
         s = createConstructionScene(canvas.current, { lowPower, still: reduced });
@@ -102,7 +89,7 @@ export default function Structure3D() {
         return;
       }
       scene.current = s;
-      s.setStyle((window.localStorage.getItem("nv-3d-look-v2") as "clay" | "real" | null) ?? "real");
+      s.setStyle(currentSceneLook());
       setMode("webgl");
       ro.observe(canvas.current);
       s.setProgress(reduced ? 1 : lastProgress.current);
@@ -217,7 +204,7 @@ export default function Structure3D() {
       scene.current?.dispose();
       scene.current = null;
     };
-  }, []);
+  }, [webglOk]);
 
   useGSAP(
     () => {

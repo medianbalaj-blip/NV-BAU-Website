@@ -16,6 +16,24 @@ export default function PageTransition() {
   const router = useRouter();
   const pathname = usePathname();
   const pending = useRef(false);
+  const failsafe = useRef<number | undefined>(undefined);
+
+  /** Lift the cover immediately (no animation) — used if navigation stalls or the user goes back/forward. */
+  const reset = () => {
+    window.clearTimeout(failsafe.current);
+    pending.current = false;
+    const q = gsap.utils.selector(root);
+    gsap.killTweensOf([q(".pt__col"), q(".pt__label")]);
+    gsap.set(q(".pt__col"), { yPercent: 100 });
+    gsap.set(root.current, { visibility: "hidden" });
+  };
+
+  // Back/forward bypasses the click handler: never leave the cover up
+  useEffect(() => {
+    const onPop = () => pending.current && reset();
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
 
   // Intercept internal route links
   useEffect(() => {
@@ -25,9 +43,8 @@ export default function PageTransition() {
       if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
       const url = new URL(a.href, location.href);
       if (url.origin !== location.origin || url.pathname === location.pathname) return;
-      if (!window.matchMedia(MQ.motion).matches) return;
+      if (!window.matchMedia(MQ.motion).matches || pending.current) return;
       e.preventDefault();
-      e.stopPropagation();
       const q = gsap.utils.selector(root);
       if (label.current) label.current.textContent = LABELS[url.pathname] ?? "";
       pending.current = true;
@@ -36,7 +53,11 @@ export default function PageTransition() {
         .set(root.current, { visibility: "visible" })
         .fromTo(q(".pt__col"), { yPercent: 100 }, { yPercent: 0, duration: 0.75, stagger: 0.06, ease: "nv.inOut" })
         .fromTo(q(".pt__label"), { yPercent: 110 }, { yPercent: 0, duration: 0.6, ease: "nv.out" }, 0.45)
-        .add(() => router.push(url.pathname + url.search + url.hash));
+        .add(() => {
+          router.push(url.pathname + url.search + url.hash);
+          // If the new route never renders (network error, aborted navigation), uncover the page anyway.
+          failsafe.current = window.setTimeout(reset, 4000);
+        });
     };
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);
@@ -46,6 +67,7 @@ export default function PageTransition() {
   useEffect(() => {
     if (!pending.current) return;
     pending.current = false;
+    window.clearTimeout(failsafe.current);
     window.scrollTo(0, 0);
     const q = gsap.utils.selector(root);
     gsap

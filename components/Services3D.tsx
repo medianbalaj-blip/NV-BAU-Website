@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { gsap, ScrollTrigger, useGSAP, MQ } from "@/lib/gsap";
+import { isLowPowerDevice } from "@/lib/device";
+import { currentSceneLook, useSceneLook, useWebGLSupport } from "@/lib/scene3d";
 import { setupReveals } from "@/lib/reveal";
 import type { ServiceScene } from "@/lib/serviceScene";
 
@@ -16,15 +18,6 @@ const STEPS = [
   { no: "06", group: "Gartenbau", title: "Rasen, Hecken & Bäume", text: "Rollrasen wird verlegt, die Hecke geschnitten, der Baum zurückgeschnitten, der Rasen gemäht." },
 ];
 
-function hasWebGL() {
-  try {
-    const c = document.createElement("canvas");
-    return !!(c.getContext("webgl2") || c.getContext("webgl"));
-  } catch {
-    return false;
-  }
-}
-
 export default function Services3D() {
   const root = useRef<HTMLElement>(null);
   const pin = useRef<HTMLDivElement>(null);
@@ -37,41 +30,35 @@ export default function Services3D() {
   const tipRef = useRef<HTMLDivElement>(null);
   const last = useRef(0);
   const [step, setStep] = useState(0);
-  const [mode, setMode] = useState<"pending" | "webgl" | "fallback">("pending");
+  const [sceneMode, setMode] = useState<"pending" | "webgl" | "fallback">("pending");
+  const webglOk = useWebGLSupport();
+  const mode = webglOk ? sceneMode : "fallback";
   // look toggle: «Modell» (clay) or «Realistisch», shared by both 3D sections
-  const [look, setLook] = useState<"clay" | "real">("real");
-  useEffect(() => {
-    const saved = window.localStorage.getItem("nv-3d-look-v2");
-    if (saved === "real" || saved === "clay") setLook(saved);
-    const onLook = (e: Event) => setLook((e as CustomEvent<"clay" | "real">).detail);
-    window.addEventListener("nv-look", onLook);
-    return () => window.removeEventListener("nv-look", onLook);
-  }, []);
+  const [look, changeLook] = useSceneLook();
   useEffect(() => {
     scene.current?.setStyle(look);
   }, [look]);
-  const changeLook = (m: "clay" | "real") => {
-    window.localStorage.setItem("nv-3d-look-v2", m);
-    window.dispatchEvent(new CustomEvent("nv-look", { detail: m }));
-  };
 
 
   // lazy-create the scene when the section approaches
   useEffect(() => {
     const el = root.current, vp = viewport.current;
     if (!el || !vp) return;
-    if (!hasWebGL()) {
-      setMode("fallback");
-      return;
-    }
+    if (!webglOk) return; // the fallback is derived from webglOk
     let disposed = false;
     let io: IntersectionObserver | null = null;
     const ro = new ResizeObserver(() => scene.current?.resize());
     const reduced = window.matchMedia(MQ.reduced).matches;
     const init = async () => {
-      const { createServiceScene } = await import("@/lib/serviceScene");
+      let createServiceScene: typeof import("@/lib/serviceScene").createServiceScene;
+      try {
+        ({ createServiceScene } = await import("@/lib/serviceScene"));
+      } catch {
+        if (!disposed) setMode("fallback"); // chunk failed to load (offline, deploy swap)
+        return;
+      }
       if (disposed || !canvas.current) return;
-      const lowPower = window.matchMedia("(max-width: 899px)").matches || (navigator.hardwareConcurrency ?? 8) <= 4;
+      const lowPower = isLowPowerDevice();
       let s: ServiceScene;
       try {
         s = createServiceScene(canvas.current, { lowPower, still: reduced });
@@ -80,7 +67,7 @@ export default function Services3D() {
         return;
       }
       scene.current = s;
-      s.setStyle((window.localStorage.getItem("nv-3d-look-v2") as "clay" | "real" | null) ?? "real");
+      s.setStyle(currentSceneLook());
       setMode("webgl");
       ro.observe(canvas.current);
       s.setProgress(reduced ? 1 : last.current);
@@ -137,7 +124,7 @@ export default function Services3D() {
       scene.current?.dispose();
       scene.current = null;
     };
-  }, []);
+  }, [webglOk]);
 
   useGSAP(
     () => {

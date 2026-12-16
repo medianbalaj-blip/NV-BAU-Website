@@ -5,15 +5,15 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { gsap, ScrollTrigger, useGSAP, MQ } from "@/lib/gsap";
 import { introDone } from "@/lib/intro";
 import { lockScroll, scrollToId } from "@/lib/scroll";
-import { company, nav, services } from "@/content/site";
+import { company, nav, projects, services, telHref } from "@/content/site";
 
+/** One real project photo per menu entry (same order as `nav`). */
 const menuImages = [
   services[0].image,
-  "/images/interlude-void.jpg",
-  "/images/real/aushub-leitungen.jpg",
-  "/images/process-plan.jpg",
+  projects[0].image,
+  "/images/real/bagger-blocksteine.jpg",
   "/images/region/rheintal-bodensee.jpg",
-  "/images/closing-silhouette.jpg",
+  "/images/real/umgebung-rasen-fahrzeug.jpg",
 ];
 
 function RollText({ children }: { children: string }) {
@@ -177,7 +177,7 @@ export default function Nav() {
 
           <nav className="header__nav" aria-label="Hauptnavigation">
             <ul>
-              {nav.slice(0, 5).map((n) => (
+              {nav.filter((n) => n.id !== "kontakt").map((n) => (
                 <li key={n.id}>
                   <a href={`#${n.id}`} onClick={go(n.id)} data-magnetic="0.25">
                     <RollText>{n.label}</RollText>
@@ -265,7 +265,13 @@ export default function Nav() {
           <span>
             {company.street}, {company.zip} {company.city}
           </span>
-          <span>{company.phone ?? `Kanton ${company.canton} · Schweiz`}</span>
+          {company.phone ? (
+            <a className="link" href={telHref(company.phone)}>
+              {company.phone}
+            </a>
+          ) : (
+            <span>{`Kanton ${company.canton} · Schweiz`}</span>
+          )}
         </div>
       </div>
     </>

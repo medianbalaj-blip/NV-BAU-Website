@@ -42,6 +42,19 @@ Kërkohet Node.js 20.9 ose më i ri.
 
 `node_modules`, `.next`, `.vercel` dhe skedarët `.env*` janë në `.gitignore` dhe nuk ngarkohen.
 
+### Formulari i kontaktit (Resend)
+
+Formulari dërgon kërkesat përmes `app/api/anfrage/route.ts` me [Resend](https://resend.com).
+Vendos në Vercel (shih `.env.example`): `RESEND_API_KEY`, `CONTACT_FROM` (dërgues në një domen të verifikuar te Resend,
+p.sh. `N.V. Bau Website <anfrage@nvbau.ch>`) dhe opsionalisht `CONTACT_TO`. Pa këto, formulari i thotë vizitorit
+sinqerisht që dërgimi online nuk është i disponueshëm dhe ofron e-mail/telefon — nuk shfaq kurrë sukses të rremë.
+
+### Të dhëna që presin konfirmim (`content/site.ts`)
+
+- `company.whatsapp` — numri WhatsApp (vetëm shifra, p.sh. `41764107943`); shfaq butonin WhatsApp në shiritin mobil.
+- `trust` — viti i themelimit, vlerësimi Google, sigurimi: shfaqen vetëm kur plotësohen (`null` = i fshehur).
+- `legalForm`, `uid` — seksioni «Handelsregister» në Impressum shfaqet vetëm kur plotësohen.
+
 ## Përmbajtja — çfarë duhet plotësuar
 
 Të gjitha të dhënat e firmës janë në një vend: **`content/site.ts`**.
@@ -55,11 +68,11 @@ Të gjitha të dhënat e firmës janë në një vend: **`content/site.ts`**.
 | Fotot e referencave | ✅ foto reale të firmës (17 të përzgjedhura) | firma |
 | Forma juridike, UID | ❌ `null` → në Impressum shfaqet «[folgt]» | regjistri tregtar (zefix.ch) |
 
-- E-maili është vendosur, prandaj formulari i kontaktit hap programin e e-mailit me mesazhin e plotësuar.
+- Formulari i kontaktit dërgon kërkesën online (shih «Formulari i kontaktit» më lart); programi i e-mailit ofrohet vetëm si alternativë.
 - **UID-ja e vjetër (CHE-344.388.946, «NV Bau GmbH», Beromünster) u hoq:** i përket me shumë gjasë një firme tjetër.
   Nuk u gjet asnjë regjistrim për «N.V. Bau» në St. Margrethen. Nëse firma është e regjistruar, vendosni `legalForm` dhe `uid`.
-- **Fotot reale** janë në `public/images/real/` (të optimizuara, ~250–480 KB). Projektet: `content/site.ts → projects`,
-  Vorher/Nachher: `beforeAfter`.
+- **Fotot reale:** origjinalet janë në `assets/photos/`; `public/images/` mban kopjet me ngjyrën e faqes (shih «Fotot» më poshtë).
+  Projektet: `content/site.ts → projects`, Vorher/Nachher: `beforeAfter`.
 - **Foto e rajonit:** `public/images/region/rheintal-bodensee.jpg` — Asurnipal, Wikimedia Commons, **CC BY-SA 4.0**
   (atribuimi shfaqet te Unternehmen dhe në Impressum; mos e hiqni).
 - **Datenschutz** (`app/datenschutz/page.tsx`) është shabllon dhe duhet kontrolluar juridikisht para publikimit.
@@ -72,7 +85,9 @@ app/                 faqet (/, /impressum, /datenschutz), stilet globale, sitema
 components/          seksionet: Hero, Intro, Services, Structure3D, Interlude, Projects, Process, Company, Contact, Footer, Nav …
 content/site.ts      ✱ të gjitha tekstet dhe të dhënat e firmës
 lib/                 GSAP setup, animacione të ripërdorshme (reveal/parallax), skena 3D, smooth scroll
-public/images/       fotot (lokale, të optimizuara nga next/image në AVIF/WebP)
+assets/photos/       fotot origjinale (burimi — mos i ndryshoni kopjet në public/ me dorë)
+public/images/       fotot e gatshme (nga `npm run photos`; next/image i jep në AVIF/WebP)
+scripts/             grade-photos.mjs — ngjyra e faqes + foto për rrjetet sociale (og.jpg)
 public/brand/        logoja origjinale
 ```
 
@@ -187,5 +202,13 @@ Momentet kryesore («signature»), stilet në `app/signature.css`:
 
 ## Fotot
 
-Fotot janë nga [Unsplash](https://unsplash.com) (Unsplash License — përdorim falas komercial, pa atribuim të detyrueshëm).
-Kur të ketë fotografi reale të NV Bau, zëvendësoni skedarët në `public/images/` me të njëjtin emër, ose ndryshoni shtigjet në `content/site.ts`.
+Të gjitha fotot janë të N.V. Bau, përveç luftbildit të Rheintal-it (Wikimedia Commons, CC BY-SA 4.0, i prerë).
+
+Foto e re ose e ndryshuar:
+
+1. Vendoseni origjinalin në `assets/photos/real/` (JPG).
+2. `npm run photos` — krijon në `public/images/` kopjen me ngjyrën e faqes (pa filtër CSS në shfletues),
+   `real/hero-umgebung.jpg` për Hero-n dhe `og.jpg` (1200×630) për Google/WhatsApp/Facebook.
+3. Shtoni shtegun në `content/site.ts` me një `alt` që përshkruan saktë çfarë shihet në foto.
+
+Vorher/Nachher: fotot janë nga kënde të ndryshme, prandaj shfaqen krah për krah (jo me rrëshqitës).

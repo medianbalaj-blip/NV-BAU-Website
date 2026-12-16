@@ -17,8 +17,8 @@ export type HeroScene = {
 };
 
 export function createHeroScene(canvas: HTMLCanvasElement, opts: { still: boolean; compact: boolean }): HeroScene {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "low-power" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !opts.compact, alpha: true, powerPreference: "low-power" });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, opts.compact ? 1.5 : 1.75));
   renderer.setClearColor(0x000000, 0);
 
   const scene = new THREE.Scene();

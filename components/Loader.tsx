@@ -9,9 +9,9 @@ import { lockScroll } from "@/lib/scroll";
  * «Bauplan» — the opening titles.
  *
  * A structural axis grid (A–F / 1–3) is drafted onto the screen, the building elevation
- * draws itself line by line and the wordmark is set letter by letter. The counter reports
- * REAL progress (fonts, hero photograph, window load) — it can never get stuck: a hard cap
- * releases the page after 4.5 s, and cached visits finish as soon as the drawing is done.
+ * draws itself line by line and the wordmark is set letter by letter. The counter waits only
+ * for the web fonts (min ~0.8 s so the drawing reads) — it can never get stuck: a hard cap
+ * releases the page after 2.2 s. The hero photograph loads underneath and never blocks.
  * When complete, the drawing retracts and six formwork columns lift to reveal the hero.
  * Once per browser session; never with reduced motion (see the inline script in layout.tsx).
  */
@@ -33,20 +33,13 @@ export default function Loader() {
       const pct = q(".loader__pct")[0];
       const bar = q(".loader__bar-fill")[0];
 
-      /* ── Real loading signals ── */
-      const weights = { fonts: 0.3, hero: 0.4, load: 0.3 };
-      const done = { fonts: false, hero: false, load: false };
-      const real = () => (done.fonts ? weights.fonts : 0) + (done.hero ? weights.hero : 0) + (done.load ? weights.load : 0);
+      /* ── Real loading signals ──
+         Only the fonts gate the intro (the wordmark and hero type need them). The hero photo is
+         a priority image that streams in underneath and never holds the visitor at the door. */
+      const done = { fonts: false };
+      const real = () => (done.fonts ? 1 : 0);
       document.fonts?.ready.then(() => (done.fonts = true)).catch(() => (done.fonts = true));
       if (!document.fonts) done.fonts = true;
-      const heroImg = document.querySelector<HTMLImageElement>(".hero__img");
-      if (!heroImg || heroImg.complete) done.hero = true;
-      else {
-        heroImg.addEventListener("load", () => (done.hero = true), { once: true });
-        heroImg.addEventListener("error", () => (done.hero = true), { once: true });
-      }
-      if (document.readyState === "complete") done.load = true;
-      else window.addEventListener("load", () => (done.load = true), { once: true });
 
       /* ── Drafting timeline (runs while loading) ── */
       q(".loader__draw").forEach((l) => {
@@ -78,9 +71,9 @@ export default function Loader() {
       let finished = false;
       const tick = () => {
         const elapsed = (performance.now() - t0) / 1000;
-        const cap = Math.min(1, elapsed / 1.0); // the drawing needs ~1 s to read
-        const target = elapsed > 4.5 ? 1 : Math.min(real(), cap);
-        shown += (target - shown) * 0.15;
+        const cap = Math.min(1, elapsed / 0.8); // long enough for the drawing to read
+        const target = elapsed > 2.2 ? 1 : Math.min(real(), cap);
+        shown += (target - shown) * 0.2;
         if (target >= 1 && shown > 0.985) shown = 1;
         const v = Math.round(shown * 100);
         if (pct) pct.textContent = String(v).padStart(3, "0");

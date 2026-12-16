@@ -5,7 +5,7 @@ import { useRef } from "react";
 import { gsap, SplitText, useGSAP, MQ } from "@/lib/gsap";
 import { introDone } from "@/lib/intro";
 import { scrollToId } from "@/lib/scroll";
-import { company } from "@/content/site";
+import { company, telHref } from "@/content/site";
 import HeroStructure from "@/components/HeroStructure";
 
 export default function Hero() {
@@ -26,11 +26,20 @@ export default function Hero() {
         chars.forEach((c, i) =>
           gsap.set(c, i === 2 ? { yPercent: 110, skewX: -18, autoAlpha: 0 } : { yPercent: 115, rotationX: -88, transformOrigin: "50% 100% -40px" })
         );
-        // The photograph opens like a facade opening: a narrow window → a vertical slot → full bleed.
-        // (It continues the loader's centred elevation drawing, so intro and hero read as one shot.)
-        gsap.set(q(".hero__media"), { clipPath: "inset(40% 44% 36% 44%)" });
-        gsap.set(q(".hero__media-inner"), { scale: 1.5 });
-        gsap.set(q(".hero__media-shade"), { opacity: 1 });
+        // Desktop first visit: the photograph opens like a facade opening (narrow window → slot →
+        // full bleed), continuing the loader's centred drawing so intro and hero read as one shot.
+        // Everywhere else (phones, repeat visits) the photo is visible at once — it is the LCP
+        // element — and only settles in scale (transform/opacity only, compositor-friendly).
+        const cinematic =
+          window.matchMedia(MQ.desktop).matches && document.documentElement.classList.contains("intro");
+        if (cinematic) {
+          gsap.set(q(".hero__media"), { clipPath: "inset(40% 44% 36% 44%)" });
+          gsap.set(q(".hero__media-inner"), { scale: 1.5 });
+          gsap.set(q(".hero__media-shade"), { opacity: 1 });
+        } else {
+          gsap.set(q(".hero__media-inner"), { scale: 1.12 });
+          gsap.set(q(".hero__media-shade"), { opacity: 0.55 });
+        }
         gsap.set(q(".hero__grid i"), { scaleY: 0 });
         gsap.set(q(".hero__cross"), { scale: 0, rotate: -90, autoAlpha: 0 });
         gsap.set(q("[data-hero-fade]"), { autoAlpha: 0, y: 24 });
@@ -40,12 +49,20 @@ export default function Hero() {
         root.current?.classList.add("is-ready");
 
         const tl = gsap.timeline({ paused: true });
-        tl.to(q(".hero__grid i"), { scaleY: 1, duration: 1.6, stagger: { each: 0.06, from: "center" }, ease: "nv.inOut" }, 0)
-          .to(q(".hero__media"), { clipPath: "inset(6% 44% 6% 44%)", duration: 0.75, ease: "nv.inOut" }, 0)
-          .to(q(".hero__media"), { clipPath: "inset(0% 0% 0% 0%)", duration: 1.25, ease: "nv.inOut" }, 0.7)
-          .to(q(".hero__media-inner"), { scale: 1.08, duration: 2.8, ease: "nv.out" }, 0)
-          .to(q(".hero__media-shade"), { opacity: 0, duration: 1.8, ease: "nv.soft" }, 0.5)
-          .to(q(".hero__cross"), { scale: 1, rotate: 0, autoAlpha: 1, duration: 0.9, stagger: 0.08, ease: "back.out(2)" }, 0.9)
+        tl.to(q(".hero__grid i"), { scaleY: 1, duration: 1.6, stagger: { each: 0.06, from: "center" }, ease: "nv.inOut" }, 0);
+        if (cinematic) {
+          tl.to(q(".hero__media"), { clipPath: "inset(6% 44% 6% 44%)", duration: 0.75, ease: "nv.inOut" }, 0)
+            .to(q(".hero__media"), { clipPath: "inset(0% 0% 0% 0%)", duration: 1.25, ease: "nv.inOut", clearProps: "clipPath" }, 0.7)
+            .to(q(".hero__media-inner"), { scale: 1.08, duration: 2.8, ease: "nv.out" }, 0)
+            .to(q(".hero__media-shade"), { opacity: 0, duration: 1.8, ease: "nv.soft" }, 0.5);
+        } else {
+          tl.to(q(".hero__media-inner"), { scale: 1.04, duration: 2, ease: "nv.out" }, 0).to(
+            q(".hero__media-shade"),
+            { opacity: 0, duration: 1.2, ease: "nv.soft" },
+            0
+          );
+        }
+        tl.to(q(".hero__cross"), { scale: 1, rotate: 0, autoAlpha: 1, duration: 0.9, stagger: 0.08, ease: "back.out(2)" }, 0.9)
           .to(chars[0], { yPercent: 0, rotationX: 0, duration: 1.25, stagger: 0.04, ease: "nv.expo" }, 0.7)
           .to(chars[1], { yPercent: 0, rotationX: 0, duration: 1.25, stagger: 0.04, ease: "nv.expo" }, 0.88)
           .to(chars[2], { yPercent: 0, skewX: 0, autoAlpha: 1, duration: 1.4, stagger: 0.05, ease: "nv.expo" }, 1.05)
@@ -174,12 +191,12 @@ export default function Hero() {
         <div className="hero__media">
           <div className="hero__media-inner">
             <Image
-              src="/images/real/umgebung-rasen-fahrzeug.jpg"
+              src="/images/real/hero-umgebung.jpg"
               alt="Fertige Umgebung mit neuem Rasen vor einem Holzbau, davor das Fahrzeug von N.V. Bau"
               fill
               priority
               sizes="100vw"
-              className="hero__img grade grade--deep"
+              className="hero__img grade"
             />
           </div>
           <div className="hero__shade" />
@@ -233,19 +250,25 @@ export default function Hero() {
             </p>
             <div className="hero__actions">
               <a
-                href="#leistungen"
-                className="btn btn--light hero__cta"
+                href="#kontakt"
+                className="btn btn--accent hero__cta"
                 data-magnetic="0.25"
                 onClick={(e) => {
                   e.preventDefault();
-                  scrollToId("leistungen");
+                  scrollToId("kontakt");
                 }}
               >
-                <span data-magnetic-inner>Leistungen entdecken</span>
+                <span data-magnetic-inner>Offerte anfragen</span>
                 <span className="btn__arrow" aria-hidden="true">
                   ↘
                 </span>
               </a>
+              {company.phone && (
+                <a href={telHref(company.phone)} className="hero__call" data-hero-fade aria-label={`Jetzt anrufen: ${company.phone}`}>
+                  <span className="hero__call-label mono">Direkt anrufen</span>
+                  <span className="hero__call-no">{company.phone}</span>
+                </a>
+              )}
             </div>
           </div>
           <button

@@ -7,46 +7,44 @@ import { setupReveals } from "@/lib/reveal";
 import { beforeAfter } from "@/content/site";
 
 /**
- * Vorher / Nachher — a comparison of the same property (photos: N.V. Bau).
- * While the section scrolls through, the divider sweeps from «Vorher» to «Nachher» by itself;
- * as soon as the visitor drags (or uses the keyboard), they take over the handle.
+ * Vorher / Nachher — the same property at the start and at handover (photos: N.V. Bau).
+ * The two photos were taken from different standpoints, so they are shown side by side
+ * as a pair; an overlay slider would misalign them and look broken.
  */
 export default function BeforeAfter() {
   const root = useRef<HTMLElement>(null);
-  const frame = useRef<HTMLDivElement>(null);
-  const touched = useRef(false);
-
-  const setPos = (v: number) => frame.current?.style.setProperty("--pos", `${v}%`);
 
   useGSAP(
     () => {
       setupReveals(root.current);
       const mm = gsap.matchMedia();
       mm.add(MQ.motion, () => {
-        const st = { v: 88 };
-        gsap.to(st, {
-          v: 12,
-          ease: "none",
-          scrollTrigger: { trigger: frame.current, start: "top 75%", end: "bottom 35%", scrub: 0.8 },
-          onUpdate: () => {
-            if (!touched.current) setPos(st.v);
-          },
+        // "Vorher" settles first, "Nachher" follows — reads as time passing (transform/opacity only)
+        gsap.from(".ba__shot", {
+          y: 60,
+          autoAlpha: 0,
+          duration: 1.2,
+          stagger: 0.25,
+          ease: "nv.out",
+          scrollTrigger: { trigger: ".ba__pair", start: "top 80%" },
         });
-        // the frame opens like a window, the labels slide in from their sides
-        gsap.fromTo(frame.current, { clipPath: "inset(10% 10% 10% 10% round 2px)" }, {
-          clipPath: "inset(0% 0% 0% 0% round 2px)",
-          ease: "none",
-          scrollTrigger: { trigger: frame.current, start: "top 95%", end: "top 45%", scrub: true },
+        gsap.from(".ba__arrow", {
+          scale: 0,
+          rotate: -90,
+          duration: 0.9,
+          delay: 0.5,
+          ease: "back.out(2)",
+          scrollTrigger: { trigger: ".ba__pair", start: "top 80%" },
         });
-        gsap.from(".ba__tag--before", { xPercent: -120, autoAlpha: 0, duration: 1.1, ease: "nv.out", scrollTrigger: { trigger: frame.current, start: "top 70%" } });
-        gsap.from(".ba__tag--after", { xPercent: 120, autoAlpha: 0, duration: 1.1, ease: "nv.out", scrollTrigger: { trigger: frame.current, start: "top 70%" } });
-        // the handle breathes gently until someone grabs it
-        gsap.to(".ba__knob", { scale: 1.12, duration: 1.1, yoyo: true, repeat: -1, ease: "sine.inOut" });
       });
-      mm.add(MQ.reduced, () => setPos(50));
     },
     { scope: root }
   );
+
+  const shots = [
+    { key: "before", tag: "Vorher", ...beforeAfter.before },
+    { key: "after", tag: "Nachher", ...beforeAfter.after },
+  ] as const;
 
   return (
     <section ref={root} id="vorher-nachher" className="ba section section--light" data-panel data-nav="light" aria-labelledby="ba-title">
@@ -59,8 +57,8 @@ export default function BeforeAfter() {
             Aus dem Hang <span className="serif-i">wird</span> Garten.
           </h2>
           <p className="ba__lead" data-reveal="words" data-delay="0.2">
-            Dieselbe Liegenschaft, vorher und nachher: verwilderter Hang und alte Steintreppe – danach Gabionenmauer, neue
-            Treppe und eine Terrasse mit Geländer. Ziehen Sie den Regler, um zu vergleichen.
+            Dieselbe Liegenschaft beim Baustart und bei der Übergabe: Aus Böschung und alter Steintreppe wurden eine
+            Gabionenmauer, eine neue Betontreppe und eine Terrasse mit Geländer.
           </p>
           <ul className="ba__list mono" data-reveal="stagger" data-delay="0.3">
             <li>Aushub &amp; Baggerarbeiten</li>
@@ -70,31 +68,21 @@ export default function BeforeAfter() {
           </ul>
         </div>
 
-        <div ref={frame} className="ba__frame" style={{ "--pos": "88%" } as React.CSSProperties}>
-          <Image src={beforeAfter.after.image} alt={beforeAfter.after.alt} fill sizes="(min-width: 900px) 46vw, 92vw" className="ba__img" />
-          <div className="ba__before">
-            <Image src={beforeAfter.before.image} alt={beforeAfter.before.alt} fill sizes="(min-width: 900px) 46vw, 92vw" className="ba__img" />
-          </div>
-          <span className="ba__tag ba__tag--before mono">Vorher</span>
-          <span className="ba__tag ba__tag--after mono">Nachher</span>
-          <span className="ba__line" aria-hidden="true">
-            <span className="ba__knob">
-              <span>‹</span>
-              <span>›</span>
-            </span>
-          </span>
-          <input
-            className="ba__range"
-            type="range"
-            min={0}
-            max={100}
-            defaultValue={88}
-            aria-label="Vergleich Vorher / Nachher verschieben"
-            onInput={(e) => {
-              touched.current = true;
-              setPos(Number((e.target as HTMLInputElement).value));
-            }}
-          />
+        <div className="ba__pair">
+          {shots.map((s, i) => (
+            <figure key={s.key} className={`ba__shot ba__shot--${s.key}`}>
+              <div className="ba__media">
+                <Image src={s.image} alt={s.alt} fill sizes="(min-width: 900px) 28vw, 92vw" className="ba__img" />
+                <span className={`ba__tag ba__tag--${s.key} mono`}>{s.tag}</span>
+              </div>
+              <figcaption className="ba__caption">{s.caption}</figcaption>
+              {i === 0 && (
+                <span className="ba__arrow" aria-hidden="true">
+                  →
+                </span>
+              )}
+            </figure>
+          ))}
         </div>
       </div>
     </section>

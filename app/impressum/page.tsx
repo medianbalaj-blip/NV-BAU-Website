@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import LegalPage from "@/components/LegalPage";
 import Footer from "@/components/Footer";
-import { company } from "@/content/site";
+import { company, telHref } from "@/content/site";
 
-export const metadata: Metadata = { title: "Impressum" };
+export const metadata: Metadata = { title: "Impressum", alternates: { canonical: "/impressum" } };
 
 export default function Impressum() {
   return (
@@ -26,19 +26,30 @@ export default function Impressum() {
         <section>
           <h2>Kontakt</h2>
           <p>
-            E-Mail: {company.email ?? <span className="placeholder">[E-Mail-Adresse folgt]</span>}
-            <br />
-            Telefon: {company.phone ?? <span className="placeholder">[Telefonnummer folgt]</span>}
+            {company.email && (
+              <>
+                E-Mail: <a href={`mailto:${company.email}`}>{company.email}</a>
+                <br />
+              </>
+            )}
+            {company.phone && (
+              <>
+                Telefon: <a href={telHref(company.phone)}>{company.phone}</a>
+              </>
+            )}
           </p>
         </section>
-        <section>
-          <h2>Handelsregister</h2>
-          <p>
-            Rechtsform: {company.legalForm ?? <span className="placeholder">[folgt]</span>}
-            <br />
-            UID: {company.uid ?? <span className="placeholder">[folgt]</span>}
-          </p>
-        </section>
+        {/* Erscheint erst, wenn Rechtsform bzw. UID in content/site.ts bestätigt eingetragen sind. */}
+        {(company.legalForm || company.uid) && (
+          <section>
+            <h2>Handelsregister</h2>
+            <p>
+              {company.legalForm && <>Rechtsform: {company.legalForm}</>}
+              {company.legalForm && company.uid && <br />}
+              {company.uid && <>UID: {company.uid}</>}
+            </p>
+          </section>
+        )}
         <section>
           <h2>Haftungsausschluss</h2>
           <p>
@@ -53,9 +64,7 @@ export default function Impressum() {
             Baustellen- und Referenzfotos: {company.name}.
             <br />
             Luftbild St. Galler Rheintal / Bodensee: Asurnipal, Wikimedia Commons, Lizenz CC BY-SA 4.0
-            (commons.wikimedia.org).
-            <br />
-            Weitere Stimmungsbilder: Unsplash (unsplash.com), verwendet gemäss Unsplash-Lizenz – keine Projekte der {company.name}.
+            (commons.wikimedia.org) – zugeschnitten.
             <br />
             3D-Darstellungen sind Visualisierungen und zeigen keine ausgeführten Projekte.
           </p>

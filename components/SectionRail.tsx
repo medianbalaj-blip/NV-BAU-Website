@@ -11,8 +11,8 @@ const SECTIONS = [
   { id: "leistungen", label: "Leistungen" },
   { id: "aufbau", label: "Aufbau" },
   { id: "referenzen", label: "Referenzen" },
-  { id: "arbeitsweise", label: "Arbeitsweise" },
-  { id: "unternehmen", label: "Unternehmen" },
+  { id: "arbeitsweise", label: "Ablauf" },
+  { id: "unternehmen", label: "Über uns" },
   { id: "kontakt", label: "Kontakt" },
 ];
 

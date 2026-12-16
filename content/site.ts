@@ -28,8 +28,42 @@ export const company = {
   coordinates: "47.452° N  9.637° E",
   email: "nvbau9430@gmail.com" as string | null,
   phone: "+41 76 410 79 43" as string | null,
+  /**
+   * WhatsApp-Nummer, nur Ziffern im internationalen Format (z. B. "41764107943").
+   * Erst eintragen, wenn bestätigt ist, dass die Nummer WhatsApp nutzt – sonst null lassen.
+   */
+  whatsapp: null as string | null,
   website: "nvbau.ch",
 } as const;
+
+/** Text ohne weiche Trennstriche (&shy;) – für Metadaten und strukturierte Daten. */
+export const plain = (s: string) => s.replace(/­/g, "");
+
+/** `tel:`-Link ohne Leer- und Trennzeichen, z. B. "tel:+41764107943". */
+export const telHref = (phone: string) => `tel:${phone.replace(/[^\d+]/g, "")}`;
+
+/** WhatsApp-Link mit vorausgefüllter Nachricht – oder null, solange keine Nummer bestätigt ist. */
+export const whatsappHref = (text = "Grüezi, ich hätte gerne eine Offerte.") =>
+  company.whatsapp ? `https://wa.me/${company.whatsapp}?text=${encodeURIComponent(text)}` : null;
+
+/**
+ * Vertrauensmerkmale für das Band nach dem Hero.
+ * Nur belegte Angaben eintragen – Einträge mit `value: null` werden nicht angezeigt.
+ */
+export const trust: { label: string; value: string | null }[] = [
+  { label: "Einsatzgebiet", value: "St. Galler Rheintal" },
+  { label: "Eigene Maschinen", value: "Kleinbagger" },
+  { label: "Ansprechperson", value: "Nuredin Maliqi" },
+  /** z. B. "Seit 2015" – Gründungsjahr bestätigen */
+  { label: "Erfahrung", value: null },
+  /** z. B. "4.9 / 5 auf Google" – nur mit echtem Google-Profil */
+  { label: "Bewertung", value: null },
+  /** z. B. "Betriebshaftpflicht versichert" – bestätigen */
+  { label: "Versicherung", value: null },
+];
+
+/** Orte im Einsatzgebiet (für Vertrauensband und spätere Ortsseiten). */
+export const serviceArea = ["St. Margrethen", "Au", "Heerbrugg", "Widnau", "Rheineck", "Thal", "Altstätten", "Rorschach"];
 
 export type Service = {
   id: string;
@@ -54,7 +88,7 @@ export const services: Service[] = [
     text: "Alte Beläge, Fundamente und Mauern sauber zurückbauen, Material trennen und den Baugrund für das Neue freilegen.",
     points: ["Abbrucharbeiten", "Aushubarbeiten", "Materialtrennung"],
     image: "/images/real/abbruch-spitzhammer.jpg",
-    alt: "Mitarbeiter von N.V. Bau bricht mit dem Spitzhammer eine alte Betonleitung auf",
+    alt: "Mitarbeiter von N.V. Bau bricht mit dem Spitzhammer eine alte Betonummantelung über bestehenden Leitungen auf",
   },
   {
     id: "werkleitungen",
@@ -75,8 +109,8 @@ export const services: Service[] = [
     kicker: "Tiefbau · Bagger · Erdbewegung",
     text: "Mit dem Kleinbagger auch dort, wo es eng wird: Erdbewegung, Planie und das Versetzen schwerer Blocksteine – präzise und bodenschonend.",
     points: ["Kleinbagger", "Erdbewegung", "Blocksteine versetzen"],
-    image: "/images/real/bagger-granitmauer.jpg",
-    alt: "Kleinbagger von N.V. Bau vor einer neu gesetzten Granit-Blocksteinmauer",
+    image: "/images/real/bagger-blocksteine.jpg",
+    alt: "Kleinbagger von N.V. Bau setzt Granit-Blocksteine für eine Stützmauer neben einem Wohnhaus",
   },
   {
     id: "gartengestaltung",
@@ -87,7 +121,7 @@ export const services: Service[] = [
     text: "Vom Hang zum nutzbaren Garten: Gabionen- und Blocksteinmauern, Treppen, Geröllflächen und neuer Rasen – geplant als Ganzes.",
     points: ["Gabionenmauern", "Treppen", "Rollrasen"],
     image: "/images/real/gabionen-treppe.jpg",
-    alt: "Lange Gabionenmauer mit Betontreppe und neuem Geröllstreifen an einem Hang",
+    alt: "Lange Gabionenmauer mit neuer Betontreppe an einem Hang, davor wird der Geröllstreifen vorbereitet",
   },
   {
     id: "gartenpflege",
@@ -174,10 +208,22 @@ export const projects: Project[] = [
   },
 ];
 
-/** Vorher / Nachher – gleiche Liegenschaft (Fotos: N.V. Bau) */
+/**
+ * Vorher / Nachher – gleiche Liegenschaft (Fotos: N.V. Bau).
+ * Die Fotos sind aus unterschiedlichen Blickwinkeln aufgenommen, darum werden sie
+ * nebeneinander gezeigt (kein Überblend-Regler, der deckungsgleiche Bilder bräuchte).
+ */
 export const beforeAfter = {
-  before: { image: "/images/real/vorher-hang.jpg", alt: "Vorher: verwilderter Hang mit alter Steintreppe" },
-  after: { image: "/images/real/nachher-gabionen.jpg", alt: "Nachher: Gabionenmauer, neue Treppe und Terrasse" },
+  before: {
+    image: "/images/real/vorher-hang.jpg",
+    caption: "Baustart: alte Steintreppe, Böschung und erster Aushub",
+    alt: "Vorher: Hang mit alter Steintreppe und Kleinbagger beim ersten Aushub neben dem Wohnhaus",
+  },
+  after: {
+    image: "/images/real/nachher-gabionen.jpg",
+    caption: "Fertig: Gabionenmauer, Betontreppe und Terrasse mit Geländer",
+    alt: "Nachher: Gabionenmauer mit neuer Betontreppe und Terrasse mit Geländer am selben Haus",
+  },
 };
 
 export const process = [
@@ -185,22 +231,22 @@ export const process = [
     no: "01",
     title: "Besichtigung",
     text: "Wir schauen uns das Grundstück vor Ort an, hören zu und klären, was der Boden, der Hang und das Budget zulassen.",
-    image: "/images/process-plan.jpg",
-    alt: "Person prüft einen Plan",
+    image: "/images/real/vorher-hang.jpg",
+    alt: "Ausgangslage bei der Besichtigung: verwilderter Hang mit alter Steintreppe",
   },
   {
     no: "02",
-    title: "Präzision",
-    text: "Höhen, Gefälle, Fluchten. Was am Anfang genau eingemessen ist, bleibt es bis zum Schluss.",
-    image: "/images/process-stairs.jpg",
-    alt: "Präzise Betontreppe mit klaren Schatten",
+    title: "Offerte",
+    text: "Sie erhalten eine schriftliche Offerte mit klaren Positionen – Höhen, Gefälle und Material sind eingemessen, bevor gebaut wird.",
+    image: "/images/real/pflaesterung-vorplatz.jpg",
+    alt: "Exakt verlegte Pflästerung mit sauberem Gefälle vor einer Granitmauer",
   },
   {
     no: "03",
     title: "Vorbereitung",
     text: "Maschinen, Material und Abläufe stehen bereit, bevor der Bagger das erste Mal ansetzt.",
-    image: "/images/real/aushub-start.jpg",
-    alt: "Kleinbagger beginnt mit dem Aushub in einem Garten",
+    image: "/images/real/aushub-leitungen.jpg",
+    alt: "Bagger am geöffneten Graben, Leitungen und Werkzeug liegen bereit",
   },
   {
     no: "04",
@@ -225,12 +271,11 @@ export const process = [
   },
 ];
 
+/** Hauptnavigation in Kundensprache (Abschnitts-IDs bleiben unverändert). */
 export const nav = [
   { id: "leistungen", label: "Leistungen" },
-  { id: "einsatz", label: "Im Einsatz" },
   { id: "referenzen", label: "Referenzen" },
-  { id: "aufbau", label: "Aufbau" },
-  { id: "arbeitsweise", label: "Arbeitsweise" },
-  { id: "unternehmen", label: "Unternehmen" },
+  { id: "arbeitsweise", label: "Ablauf" },
+  { id: "unternehmen", label: "Über uns" },
   { id: "kontakt", label: "Kontakt" },
 ] as const;

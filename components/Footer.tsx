@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRef } from "react";
 import { gsap, useGSAP, MQ } from "@/lib/gsap";
 import { scrollToId } from "@/lib/scroll";
-import { company, nav } from "@/content/site";
+import { company, nav, telHref } from "@/content/site";
 import SectionGrid from "@/components/SectionGrid";
 
 export default function Footer({ minimal = false }: { minimal?: boolean }) {
@@ -103,7 +103,7 @@ export default function Footer({ minimal = false }: { minimal?: boolean }) {
                 {company.phone && (
                   <>
                     <br />
-                    <a className="link" href={`tel:${company.phone.replace(/\s/g, "")}`}>
+                    <a className="link" href={telHref(company.phone)}>
                       {company.phone}
                     </a>
                   </>
@@ -157,7 +157,7 @@ export default function Footer({ minimal = false }: { minimal?: boolean }) {
           <span>
             {company.city} · {company.cantonShort} · CH
           </span>
-          <span>Fotos: N.V. Bau · ergänzend Unsplash & Wikimedia Commons</span>
+          <span>Fotos: N.V. Bau · Luftbild: Wikimedia Commons</span>
         </div>
       </div>
     </footer>

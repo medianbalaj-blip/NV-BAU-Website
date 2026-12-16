@@ -3,7 +3,7 @@ import LegalPage from "@/components/LegalPage";
 import Footer from "@/components/Footer";
 import { company } from "@/content/site";
 
-export const metadata: Metadata = { title: "Datenschutz" };
+export const metadata: Metadata = { title: "Datenschutz", alternates: { canonical: "/datenschutz" } };
 
 export default function Datenschutz() {
   return (

@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useRef } from "react";
 import { gsap, useGSAP, MQ } from "@/lib/gsap";
 import { setupParallax, setupReveals } from "@/lib/reveal";
-import { company } from "@/content/site";
+import { company, telHref } from "@/content/site";
 import SectionGrid from "@/components/SectionGrid";
 
 /** Company data as printed on the business card (see content/site.ts). */
@@ -13,7 +13,7 @@ const facts: { k: string; v: string; href?: string }[] = [
   { k: "Kontakt", v: company.contact },
   { k: "Adresse", v: `${company.street}, ${company.zip} ${company.city}` },
   { k: "Region", v: `${company.region} · Kanton ${company.canton}` },
-  ...(company.phone ? [{ k: "Telefon", v: company.phone, href: `tel:${company.phone.replace(/s/g, "")}` }] : []),
+  ...(company.phone ? [{ k: "Telefon", v: company.phone, href: telHref(company.phone) }] : []),
   ...(company.email ? [{ k: "E-Mail", v: company.email, href: `mailto:${company.email}` }] : []),
   { k: "Tätigkeit", v: "Tiefbau · Gartenbau" },
 ];
@@ -58,7 +58,7 @@ export default function Company() {
   );
 
   return (
-    <section ref={root} id="unternehmen" className="company section section--dark" data-panel data-nav="dark" data-spotlight data-no="07" data-label="Unternehmen" aria-labelledby="company-title">
+    <section ref={root} id="unternehmen" className="company section section--dark" data-panel data-nav="dark" data-spotlight data-no="07" data-label="Über uns" aria-labelledby="company-title">
       <SectionGrid tone="dark" cols={8} />
       <p className="company__big" aria-hidden="true">
         Rheintal
@@ -70,7 +70,7 @@ export default function Company() {
               <Image src="/images/region/rheintal-bodensee.jpg" alt="Luftbild des St. Galler Rheintals mit dem Bodensee im Hintergrund" fill sizes="(min-width: 900px) 46vw, 92vw" className="grade" />
             </div>
           </div>
-          <figcaption className="caption mono" data-reveal="scramble">Rheintal &amp; Bodensee — Foto: Asurnipal, CC BY-SA 4.0, Wikimedia Commons</figcaption>
+          <figcaption className="caption mono" data-reveal="scramble">Rheintal &amp; Bodensee — Foto: Asurnipal, CC BY-SA 4.0, Wikimedia Commons (zugeschnitten)</figcaption>
         </figure>
 
         <div className="company__copy">

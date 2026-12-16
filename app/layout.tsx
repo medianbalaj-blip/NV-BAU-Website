@@ -5,6 +5,7 @@ import "./motion.css";
 import "./scenes.css";
 import "./signature.css";
 import { company } from "@/content/site";
+import { siteUrl } from "@/content/url";
 import PageTransition from "@/components/PageTransition";
 
 const archivo = Archivo({
@@ -29,24 +30,27 @@ const mono = IBM_Plex_Mono({
   display: "swap",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://nvbau.ch";
+const description =
+  "N.V. Bau aus St. Margrethen SG: Abbruch und Aushub, Werkleitungen, Baggerarbeiten, Gartengestaltung, Gartenpflege, Pflästerungen und Beläge im St. Galler Rheintal. Offerte anfragen.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: `${company.name} — Tiefbau & Gartenbau in ${company.city}`,
+    default: `${company.name} — Tiefbau & Gartenbau in ${company.city} | ${company.region}`,
     template: `%s — ${company.name}`,
   },
-  description:
-    "N.V. Bau aus St. Margrethen (SG): Abbruch und Aushub, Werkleitungen, Baggerarbeiten, Gartengestaltung, Gartenpflege, Hecken- und Baumschnitt, Pflästerungen und Belagsarbeiten.",
+  description,
   applicationName: company.name,
+  alternates: { canonical: "/" },
+  formatDetection: { telephone: false }, // phone numbers are explicit tel: links
   openGraph: {
     type: "website",
     locale: "de_CH",
+    url: "/",
     siteName: company.name,
-    title: `${company.name} — Gebaut, um zu bleiben.`,
-    description: "Tiefbau und Gartenbau in St. Margrethen, Kanton St. Gallen.",
-    images: [{ url: "/images/real/umgebung-rasen-fahrzeug.jpg", width: 1600, height: 1200, alt: "Fertige Umgebung mit Rasen, Fahrzeug von N.V. Bau" }],
+    title: `${company.name} — Tiefbau & Gartenbau im St. Galler Rheintal`,
+    description,
+    images: [{ url: "/images/og.jpg", width: 1200, height: 630, alt: "Fertige Umgebung mit neuem Rasen, davor das Fahrzeug von N.V. Bau" }],
   },
   twitter: { card: "summary_large_image" },
   robots: { index: true, follow: true },

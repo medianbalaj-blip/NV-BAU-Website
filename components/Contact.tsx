@@ -1,19 +1,41 @@
 "use client";
 
-import { useRef, useState } from "react";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { gsap, SplitText, useGSAP, MQ } from "@/lib/gsap";
 import { setupReveals } from "@/lib/reveal";
-import { company, services } from "@/content/site";
+import { company, services, telHref } from "@/content/site";
+import { inquiryText, LIMITS, validateInquiry, type Inquiry, type InquiryErrors, type InquiryField } from "@/lib/inquiry";
 import Floaters from "@/components/Floaters";
 import RotatingBadge from "@/components/RotatingBadge";
 
-type Status = { kind: "idle" | "error" | "ok" | "info"; msg: string };
+type Status =
+  | { kind: "idle" | "error" | "ok" | "sending"; msg: string }
+  /** Online delivery unavailable: offer mail program + phone explicitly (never pretend success). */
+  | { kind: "fallback"; msg: string; mailto: string | null };
+
+const FIELD_ID: Record<InquiryField, string> = {
+  name: "f-name",
+  email: "f-email",
+  phone: "f-phone",
+  place: "f-place",
+  message: "f-msg",
+  consent: "f-consent",
+};
+const ORDER: InquiryField[] = ["name", "email", "phone", "place", "message", "consent"];
 
 export default function Contact() {
   const root = useRef<HTMLElement>(null);
   const btn = useRef<HTMLButtonElement>(null);
+  const startedAt = useRef(0);
   const [topics, setTopics] = useState<string[]>([]);
+  const [errors, setErrors] = useState<InquiryErrors>({});
   const [status, setStatus] = useState<Status>({ kind: "idle", msg: "" });
+
+  // Spam heuristic: the server ignores forms submitted within seconds of page load.
+  useEffect(() => {
+    startedAt.current = Date.now();
+  }, []);
 
   useGSAP(
     () => {
@@ -89,48 +111,93 @@ export default function Contact() {
 
   const toggleTopic = (t: string) => setTopics((cur) => (cur.includes(t) ? cur.filter((x) => x !== t) : [...cur, t]));
 
-  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const form = e.currentTarget;
-    if (!form.checkValidity()) {
-      form.reportValidity();
-      setStatus({ kind: "error", msg: "Bitte füllen Sie die markierten Felder aus." });
-      // tactile feedback: invalid fields shake like a level bubble settling
-      if (window.matchMedia(MQ.motion).matches)
-        form.querySelectorAll<HTMLElement>(":invalid").forEach((el) => {
-          const field = el.closest(".field");
-          if (field) gsap.fromTo(field, { x: 0 }, { keyframes: { x: [0, -10, 9, -6, 4, -2, 0] }, duration: 0.6, ease: "none" });
-        });
-      gsap.fromTo(btn.current, { rotation: 0 }, { keyframes: { rotation: [0, -2, 2, -1, 0] }, duration: 0.5, ease: "none" });
-      return;
-    }
-    const data = new FormData(form);
-    const body = [
-      `Name: ${data.get("name")}`,
-      `E-Mail: ${data.get("email")}`,
-      data.get("phone") ? `Telefon: ${data.get("phone")}` : "",
-      topics.length ? `Bereich: ${topics.join(", ")}` : "",
-      "",
-      String(data.get("message") ?? ""),
-    ]
-      .filter((l) => l !== null)
-      .join("\n");
-
-    if (company.email) {
-      const subject = `Anfrage über nvbau.ch – ${data.get("name")}`;
-      window.location.href = `mailto:${company.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      setStatus({ kind: "ok", msg: "Ihr E-Mail-Programm wurde geöffnet. Vielen Dank für Ihre Anfrage." });
-    } else {
-      if (btn.current) {
-        const icon = btn.current.querySelector(".submit__icon");
-        gsap.fromTo(icon, { rotation: 0, scale: 1 }, { rotation: 360, scale: 1.15, duration: 0.8, ease: "back.out(2)", yoyo: true, repeat: 1 });
-      }
-      setStatus({
-        kind: "info",
-        msg: `Die Online-Anfrage wird in Kürze freigeschaltet. Bis dahin erreichen Sie uns per Post: ${company.name}, ${company.street}, ${company.zip} ${company.city}.`,
+  /** Move focus to the first invalid field and give tactile feedback. */
+  const flagInvalid = (form: HTMLFormElement, errs: InquiryErrors) => {
+    const first = ORDER.find((f) => errs[f]);
+    if (first) document.getElementById(FIELD_ID[first])?.focus();
+    if (window.matchMedia(MQ.motion).matches) {
+      // invalid fields shake like a level bubble settling
+      ORDER.filter((f) => errs[f]).forEach((f) => {
+        const field = form.querySelector(`#${FIELD_ID[f]}`)?.closest(".field, .consent");
+        if (field) gsap.fromTo(field, { x: 0 }, { keyframes: { x: [0, -10, 9, -6, 4, -2, 0] }, duration: 0.6, ease: "none" });
       });
     }
   };
+
+  /** Clear a field's error as soon as the visitor corrects it. */
+  const onInput = (e: React.FormEvent<HTMLFormElement>) => {
+    const name = (e.target as HTMLInputElement).name as InquiryField;
+    if (errors[name])
+      setErrors((cur) => {
+        const next = { ...cur };
+        delete next[name];
+        return next;
+      });
+  };
+
+  const mailtoFor = (data: Inquiry) =>
+    company.email
+      ? `mailto:${company.email}?subject=${encodeURIComponent(`Anfrage über ${company.website} – ${data.name}`)}&body=${encodeURIComponent(inquiryText(data))}`
+      : null;
+
+  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (status.kind === "sending") return;
+    const form = e.currentTarget;
+    const fd = new FormData(form);
+    const data: Inquiry = {
+      name: String(fd.get("name") ?? "").trim(),
+      email: String(fd.get("email") ?? "").trim(),
+      phone: String(fd.get("phone") ?? "").trim(),
+      place: String(fd.get("place") ?? "").trim(),
+      message: String(fd.get("message") ?? "").trim(),
+      topics,
+      consent: fd.get("consent") === "on",
+    };
+
+    const errs = validateInquiry(data);
+    setErrors(errs);
+    if (Object.keys(errs).length) {
+      setStatus({ kind: "error", msg: "Bitte prüfen Sie die markierten Felder." });
+      flagInvalid(form, errs);
+      return;
+    }
+
+    setStatus({ kind: "sending", msg: "Ihre Anfrage wird gesendet …" });
+    try {
+      const res = await fetch("/api/anfrage", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...data, website: fd.get("website") ?? "", startedAt: startedAt.current }),
+      });
+      const json: { ok?: boolean; error?: string; fields?: InquiryErrors } = await res.json().catch(() => ({}));
+      if (res.ok && json.ok) {
+        form.reset();
+        setTopics([]);
+        setStatus({ kind: "ok", msg: "Vielen Dank! Ihre Anfrage ist bei uns angekommen – wir melden uns so bald wie möglich bei Ihnen." });
+      } else if (res.status === 422 && json.fields) {
+        setErrors(json.fields);
+        setStatus({ kind: "error", msg: "Bitte prüfen Sie die markierten Felder." });
+        flagInvalid(form, json.fields);
+      } else if (res.status === 429) {
+        setStatus({ kind: "error", msg: "Zu viele Anfragen in kurzer Zeit. Bitte versuchen Sie es in ein paar Minuten erneut oder rufen Sie uns an." });
+      } else {
+        setStatus({ kind: "fallback", msg: "Die Online-Übermittlung ist gerade nicht verfügbar. Ihre Angaben bleiben erhalten – senden Sie sie per E-Mail oder rufen Sie uns an.", mailto: mailtoFor(data) });
+      }
+    } catch {
+      setStatus({ kind: "fallback", msg: "Keine Verbindung. Ihre Angaben bleiben erhalten – senden Sie sie per E-Mail oder rufen Sie uns an.", mailto: mailtoFor(data) });
+    }
+  };
+
+  /** aria wiring for a field's error message */
+  const err = (f: InquiryField) =>
+    errors[f] ? { "aria-invalid": true as const, "aria-describedby": `${FIELD_ID[f]}-err` } : {};
+  const errMsg = (f: InquiryField) =>
+    errors[f] ? (
+      <p id={`${FIELD_ID[f]}-err`} className="field__error">
+        {errors[f]}
+      </p>
+    ) : null;
 
   return (
     <section ref={root} id="kontakt" className="contact section section--light" data-panel data-nav="light" data-no="08" data-label="Kontakt" aria-labelledby="contact-title">
@@ -195,7 +262,7 @@ export default function Contact() {
                 <dt className="mono">Telefon</dt>
                 <dd>
                   {company.phone ? (
-                    <a className="link" href={`tel:${company.phone.replace(/\s/g, "")}`}>
+                    <a className="link" href={telHref(company.phone)}>
                       {company.phone}
                     </a>
                   ) : (
@@ -206,7 +273,7 @@ export default function Contact() {
             </dl>
           </div>
 
-          <form id="anfrage-form" className="form" onSubmit={onSubmit} noValidate data-reveal="stagger" data-delay="0.15">
+          <form id="anfrage-form" className="form" onSubmit={onSubmit} onInput={onInput} noValidate data-reveal="stagger" data-delay="0.15">
             <fieldset className="form__chips">
               <legend className="mono">Worum geht es?</legend>
               <div className="chips" data-reveal="pop" data-delay="0.4">
@@ -223,38 +290,82 @@ export default function Contact() {
             </fieldset>
 
             <div className="form__row">
-              <div className="field">
-                <input id="f-name" name="name" type="text" autoComplete="name" required placeholder=" " />
+              <div className={`field ${errors.name ? "is-invalid" : ""}`}>
+                <input id="f-name" name="name" type="text" autoComplete="name" required maxLength={LIMITS.name} placeholder=" " {...err("name")} />
                 <label htmlFor="f-name">Name *</label>
+                {errMsg("name")}
               </div>
-              <div className="field">
-                <input id="f-email" name="email" type="email" autoComplete="email" required placeholder=" " />
+              <div className={`field ${errors.email ? "is-invalid" : ""}`}>
+                <input id="f-email" name="email" type="email" inputMode="email" autoComplete="email" required maxLength={LIMITS.email} placeholder=" " {...err("email")} />
                 <label htmlFor="f-email">E-Mail *</label>
+                {errMsg("email")}
               </div>
             </div>
-            <div className="field">
-              <input id="f-phone" name="phone" type="tel" autoComplete="tel" placeholder=" " />
-              <label htmlFor="f-phone">Telefon (optional)</label>
+            <div className="form__row">
+              <div className={`field ${errors.phone ? "is-invalid" : ""}`}>
+                <input id="f-phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" maxLength={LIMITS.phone} placeholder=" " {...err("phone")} />
+                <label htmlFor="f-phone">Telefon (für Rückfragen)</label>
+                {errMsg("phone")}
+              </div>
+              <div className={`field ${errors.place ? "is-invalid" : ""}`}>
+                <input id="f-place" name="place" type="text" autoComplete="address-level2" maxLength={LIMITS.place} placeholder=" " {...err("place")} />
+                <label htmlFor="f-place">PLZ / Ort der Arbeiten</label>
+                {errMsg("place")}
+              </div>
             </div>
-            <div className="field">
-              <textarea id="f-msg" name="message" rows={4} required placeholder=" " />
+            <div className={`field ${errors.message ? "is-invalid" : ""}`}>
+              <textarea id="f-msg" name="message" rows={4} required maxLength={LIMITS.message} placeholder=" " {...err("message")} />
               <label htmlFor="f-msg">Ihr Vorhaben *</label>
+              {errMsg("message")}
+            </div>
+
+            <div className={`consent ${errors.consent ? "is-invalid" : ""}`}>
+              <input id="f-consent" name="consent" type="checkbox" required {...err("consent")} />
+              <label htmlFor="f-consent">
+                Ich bin einverstanden, dass meine Angaben zur Bearbeitung der Anfrage verwendet werden (
+                <Link href="/datenschutz" className="link">
+                  Datenschutz
+                </Link>
+                ). *
+              </label>
+              {errMsg("consent")}
+            </div>
+
+            {/* Honeypot: invisible to people, tempting for bots. */}
+            <div className="hp" aria-hidden="true">
+              <label htmlFor="f-website">Website</label>
+              <input id="f-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
             </div>
 
             <div className="form__foot">
               <p className="form__hint mono">* Pflichtfelder</p>
-              <button ref={btn} type="submit" className="submit" data-cursor="Senden">
-                <span className="submit__label" data-text="Anfrage senden">
-                  <span>Anfrage senden</span>
+              <button ref={btn} type="submit" className="submit" data-cursor="Senden" disabled={status.kind === "sending"} aria-busy={status.kind === "sending"}>
+                <span className="submit__label" data-text={status.kind === "sending" ? "Wird gesendet …" : "Anfrage senden"}>
+                  <span>{status.kind === "sending" ? "Wird gesendet …" : "Anfrage senden"}</span>
                 </span>
                 <span className="submit__icon" aria-hidden="true">
                   →
                 </span>
               </button>
             </div>
-            <p key={status.msg} className={`form__status form__status--${status.kind}`} role="status" aria-live="polite">
-              {status.msg}
-            </p>
+            {/* One persistent live region: only its content changes, so screen readers announce every update. */}
+            <div className={`form__status form__status--${status.kind}`} role="status" aria-live="polite">
+              {status.msg && <p>{status.msg}</p>}
+              {status.kind === "fallback" && (
+                <p className="form__fallback">
+                  {status.mailto && (
+                    <a className="btn btn--sm btn--light" href={status.mailto}>
+                      Per E-Mail senden
+                    </a>
+                  )}
+                  {company.phone && (
+                    <a className="btn btn--sm btn--light" href={telHref(company.phone)}>
+                      {company.phone} anrufen
+                    </a>
+                  )}
+                </p>
+              )}
+            </div>
           </form>
         </div>
       </div>

@@ -65,8 +65,8 @@ export default function Interlude() {
       <div className="interlude__sticky">
         <div className="interlude__window">
           <Image
-            src="/images/interlude-void.jpg"
-            alt="Geschwungene Betonwände mit einer geometrischen Öffnung zum Himmel"
+            src="/images/real/terrasse-platten.jpg"
+            alt="Frisch verlegte, nasse Terrassenplatten mit exakten Fugen, in denen sich Bäume und Himmel spiegeln"
             fill
             sizes="100vw"
             className="interlude__img grade"

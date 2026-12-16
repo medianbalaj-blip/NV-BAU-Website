@@ -55,6 +55,12 @@ body {
   text-rendering: optimizeLegibility;
   overflow-x: clip;
 }
+/* `clip` on body is not propagated to the viewport — clip on the root too, so tilted
+   3D cards (process steps) can never widen the page on phones. Unlike `hidden`, `clip`
+   creates no scroll container, so sticky/pinning and Lenis keep working. */
+html {
+  overflow-x: clip;
+}
 img,
 svg,
 canvas {
@@ -192,12 +198,9 @@ html.lenis body {
 }
 
 /* Image grading — one consistent, slightly desaturated, mineral look */
+/* The colour grade is baked into the files (scripts/grade-photos.mjs) — no runtime CSS filter */
 .grade {
   object-fit: cover;
-  filter: saturate(0.55) contrast(1.06) brightness(0.96);
-}
-.grade--deep {
-  filter: saturate(0.4) contrast(1.12) brightness(0.78);
 }
 
 /* ---------- Layout ---------- */
@@ -403,19 +406,6 @@ a:focus-visible .roll::after {
   inset: 0;
   z-index: 200;
   cursor: progress;
-}
-.loader__panel {
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 50.5%;
-  background: var(--ink);
-}
-.loader__panel--top {
-  top: 0;
-}
-.loader__panel--bottom {
-  bottom: 0;
 }
 .loader__inner {
   position: relative;
@@ -1615,7 +1605,7 @@ a:focus-visible .roll::after {
   transition: filter 0.8s var(--ease-out), transform 1.4s var(--ease-out);
 }
 .slot:hover .slot__img-inner img {
-  filter: saturate(0.85) contrast(1.05) brightness(1);
+  filter: saturate(1.5) brightness(1.04); /* grade is baked in: lift colour back */
   transform: scale(1.05);
 }
 .slot__badge {
@@ -2415,4 +2405,197 @@ a:focus-visible .roll::after {
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ==========================================================================
+   Conversion layer — hero call link, trust band, mobile call bar
+   ========================================================================== */
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 28px;
+}
+.hero__call {
+  display: inline-grid;
+  gap: 2px;
+  min-height: 44px;
+  align-content: center;
+  color: var(--warm);
+  text-decoration: none;
+}
+.hero__call-label {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: rgba(243, 240, 234, 0.7);
+}
+.hero__call-no {
+  font-size: 1.15rem;
+  font-weight: 500;
+  border-bottom: 1px solid rgba(243, 240, 234, 0.35);
+  transition: border-color 0.4s var(--ease-out), color 0.4s var(--ease-out);
+}
+.hero__call:hover .hero__call-no,
+.hero__call:focus-visible .hero__call-no {
+  color: var(--green-2);
+  border-color: var(--green-2);
+}
+
+/* Trust band */
+.trust {
+  position: relative;
+  z-index: 2;
+  background: var(--char);
+  border-block: 1px solid var(--line-d);
+  color: var(--warm);
+}
+.trust__inner {
+  display: grid;
+  gap: 18px;
+  padding-block: clamp(22px, 3vw, 36px);
+}
+.trust__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px var(--gap);
+  margin: 0;
+}
+.trust__fact {
+  display: grid;
+  gap: 4px;
+  padding-left: 14px;
+  border-left: 2px solid var(--green);
+}
+.trust__label {
+  font-family: var(--f-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--concrete-2);
+}
+.trust__value {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 500;
+}
+.trust__area {
+  margin: 0;
+  font-size: 0.95rem;
+  color: rgba(243, 240, 234, 0.82);
+}
+.trust__area .trust__label {
+  margin-right: 6px;
+}
+
+/* Mobile call bar (phones only) */
+.callbar {
+  display: none;
+}
+@media (max-width: 899px) {
+  .callbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 80; /* below the menu (90) and header (100) */
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 8px;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    background: rgba(13, 14, 12, 0.94);
+    border-top: 1px solid var(--line-d);
+  }
+  .callbar__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 50px;
+    padding: 0 14px;
+    font-weight: 600;
+    font-size: 1rem;
+    text-decoration: none;
+    border-radius: 2px;
+  }
+  .callbar__btn--call {
+    background: var(--green-deep);
+    color: #fff;
+  }
+  .callbar__btn--wa {
+    background: #1f8f55;
+    color: #fff;
+  }
+  .callbar__btn--quote {
+    background: var(--warm);
+    color: var(--ink);
+  }
+  .callbar__icon {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+  }
+  /* keep the footer's last lines clear of the bar */
+  body:has(.callbar) {
+    padding-bottom: calc(70px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Contact form — field errors, consent, honeypot, delivery states */
+.field__error {
+  margin: 8px 0 0;
+  font-size: 0.9rem;
+  color: #a3381f; /* ≥ 4.5:1 on the light contact background */
+}
+.field.is-invalid input,
+.field.is-invalid textarea {
+  border-bottom-color: #a3381f;
+}
+.consent {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  align-items: start;
+  font-size: 0.95rem;
+  color: #3d3c38;
+}
+.consent input {
+  width: 22px;
+  height: 22px;
+  margin: 1px 0 0;
+  accent-color: var(--green-deep);
+}
+.consent .field__error {
+  grid-column: 2;
+  margin-top: 0;
+}
+.hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.submit[disabled] {
+  cursor: progress;
+  opacity: 0.75;
+}
+.form__status p {
+  margin: 0;
+}
+.form__status--sending {
+  color: #3d3c38;
+}
+.form__status--fallback {
+  display: grid;
+  gap: 14px;
+  padding: 14px 16px;
+  border-left: 2px solid #a3381f;
+  background: rgba(163, 56, 31, 0.06);
+}
+.form__fallback {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
